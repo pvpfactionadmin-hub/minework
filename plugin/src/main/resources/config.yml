@@ -1,0 +1,3 @@
+endpoint: "https://minework.onrender.com/api/ingest"
+server-name: "KronosPVP"
+interval-seconds: 5
