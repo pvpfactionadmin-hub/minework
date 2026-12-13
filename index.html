@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MineWork — Supervision Minecraft</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --border: #243049;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    aside {
+      width: 240px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--warn);
+      box-shadow: 0 0 10px var(--warn);
+    }
+
+    .dot.live {
+      background: var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-2);
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: 0.15s;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    main {
+      flex: 1;
+      padding: 24px;
+      max-width: 1300px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .card-label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .card-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { color: var(--muted); font-weight: 600; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 240px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #061018;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .muted { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+
+    @media (max-width: 760px) {
+      body { flex-direction: column; }
+      aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <span id="sidebar-dot" class="dot"></span>
+      <span>MineWork</span>
+    </div>
+    <button class="nav-btn active" data-view="overview">Vue d'ensemble</button>
+    <button class="nav-btn" data-view="players">Joueurs</button>
+    <button class="nav-btn" data-view="link">Liaison & Scripts</button>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <h1 id="server-title">MineWork — Serveur Minecraft</h1>
+        <p class="muted" id="last-update">En attente de données...</p>
+      </div>
+      <div class="status-pill">
+        <span id="header-dot" class="dot"></span>
+        <span id="connection-label">Simulation locale</span>
+      </div>
+    </header>
+
+    <section id="view-overview" class="view active">
+      <div class="grid">
+        <div class="card">
+          <div class="card-label">TPS</div>
+          <div class="card-value" id="kpi-tps">20.00</div>
+          <div class="card-sub" id="kpi-mspt">MSPT : 12.0 ms</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Joueurs en ligne</div>
+          <div class="card-value" id="kpi-players">0 / 20</div>
+          <div class="card-sub" id="kpi-uptime">Uptime : 0s</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Mémoire RAM</div>
+          <div class="card-value" id="kpi-ram">0 / 0 Mo</div>
+          <div class="card-sub" id="kpi-ram-pct">0 % utilisée</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Monde</div>
+          <div class="card-value" id="kpi-chunks">0</div>
+          <div class="card-sub" id="kpi-entities">0 entités chargées</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Aperçu rapide des joueurs</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Pseudo</th>
+              <th>Monde</th>
+              <th>Ping</th>
+              <th>Temps de jeu</th>
+            </tr>
+          </thead>
+          <tbody id="overview-players-body">
+            <tr><td colspan="4" class="muted">Aucun joueur connecté.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-players" class="view">
+      <div class="card">
+        <h3>Joueurs connectés</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Pseudo</th>
+              <th>Monde</th>
+              <th>Coordonnées</th>
+              <th>Ping</th>
+              <th>Kills / Morts</th>
+              <th>Temps (min)</th>
+            </tr>
+          </thead>
+          <tbody id="players-table-body">
+            <tr><td colspan="6" class="muted">Aucun joueur connecté.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="view-link" class="view">
+      <div class="card">
+        <h3>Connexion WebSocket au relais Render</h3>
+        <p class="muted">
+          Colle l'adresse de ton relais en <strong>wss://</strong> (ex. <code>wss://minework-relay.onrender.com</code>).
+        </p>
+        <div class="form-row">
+          <input id="ws-url-input" type="text" placeholder="wss://minework-relay.onrender.com" />
+          <button class="primary" id="connect-ws-btn" type="button">Connecter</button>
+          <button class="secondary" id="sim-btn" type="button">Mode simulation</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'minework_wss_url';
+    let socket = null;
+    let simTimer = null;
+    let isLive = false;
+
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const views = document.querySelectorAll('.view');
+    navButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        navButtons.forEach((b) => b.classList.remove('active'));
+        views.forEach((v) => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+      });
+    });
+
+    function formatUptime(sec) {
+      const s = Number(sec || 0);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return `${h}h ${m}m ${r}s`;
+    }
+
+    function setConnectionStatus(live, label) {
+      isLive = live;
+      document.getElementById('sidebar-dot').classList.toggle('live', live);
+      document.getElementById('header-dot').classList.toggle('live', live);
+      document.getElementById('connection-label').textContent = label;
+    }
+
+    function renderTelemetry(data) {
+      if (!data) return;
+      document.getElementById('server-title').textContent = `MineWork — ${data.serverName || 'Serveur Minecraft'}`;
+      document.getElementById('last-update').textContent = `Dernière mise à jour : ${new Date().toLocaleTimeString('fr-FR')}`;
+
+      const tps = Number(data.tps ?? 20).toFixed(2);
+      const mspt = Number(data.mspt ?? 0).toFixed(1);
+      document.getElementById('kpi-tps').textContent = tps;
+      document.getElementById('kpi-mspt').textContent = `MSPT : ${mspt} ms`;
+
+      const online = Number(data.onlinePlayers ?? 0);
+      const maxP = Number(data.maxPlayers ?? 20);
+      document.getElementById('kpi-players').textContent = `${online} / ${maxP}`;
+      document.getElementById('kpi-uptime').textContent = `Uptime : ${formatUptime(data.uptimeSeconds)}`;
+
+      const used = Number(data.ramUsedMb ?? 0);
+      const maxRam = Math.max(1, Number(data.ramMaxMb ?? 1));
+      const pct = Math.min(100, Math.round((used / maxRam) * 100));
+      document.getElementById('kpi-ram').textContent = `${used} / ${maxRam} Mo`;
+      document.getElementById('kpi-ram-pct').textContent = `${pct} % utilisée`;
+
+      document.getElementById('kpi-chunks').textContent = Number(data.chunks ?? 0);
+      document.getElementById('kpi-entities').textContent = `${Number(data.entities ?? 0)} entités chargées`;
+
+      const players = Array.isArray(data.players) ? data.players : [];
+      const overviewBody = document.getElementById('overview-players-body');
+      const playersBody = document.getElementById('players-table-body');
+
+      if (players.length === 0) {
+        overviewBody.innerHTML = '<tr><td colspan="4" class="muted">Aucun joueur connecté.</td></tr>';
+        playersBody.innerHTML = '<tr><td colspan="6" class="muted">Aucun joueur connecté.</td></tr>';
+        return;
+      }
+
+      overviewBody.innerHTML = players.map((p) => `
+        <tr>
+          <td><strong>${escapeHtml(p.name)}</strong></td>
+          <td>${escapeHtml(p.world || 'world')}</td>
+          <td>${Number(p.ping ?? 0)} ms</td>
+          <td>${Number(p.playtimeMinutes ?? 0)} min</td>
+        </tr>
+      `).join('');
+
+      playersBody.innerHTML = players.map((p) => `
+        <tr>
+          <td><strong>${escapeHtml(p.name)}</strong></td>
+          <td>${escapeHtml(p.world || 'world')}</td>
+          <td>${escapeHtml(p.coords || '0, 0, 0')}</td>
+          <td>${Number(p.ping ?? 0)} ms</td>
+          <td>${Number(p.kills ?? 0)} / ${Number(p.deaths ?? 0)}</td>
+          <td>${Number(p.playtimeMinutes ?? 0)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+    function stopSimulation() {
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+      }
+    }
+
+    function startSimulation() {
+      stopSimulation();
+      setConnectionStatus(false, 'Simulation locale');
+      let ticks = 0;
+      const tickSim = () => {
+        ticks += 5;
+        renderTelemetry({
+          serverName: 'Demo AcoreHosting',
+          tps: 19.85 + Math.sin(ticks / 10) * 0.12,
+          mspt: 14.2 + Math.cos(ticks / 8) * 1.5,
+          ramUsedMb: 920 + Math.round(Math.sin(ticks / 12) * 60),
+          ramMaxMb: 2048,
+          onlinePlayers: 2,
+          maxPlayers: 20,
+          chunks: 312,
+          entities: 148,
+          uptimeSeconds: ticks,
+          players: [
+            { name: 'SteveDemo', world: 'world', coords: '124, 68, -42', ping: 28, kills: 14, deaths: 2, playtimeMinutes: 45 },
+            { name: 'AlexDemo', world: 'world_nether', coords: '-18, 54, 91', ping: 41, kills: 7, deaths: 1, playtimeMinutes: 19 }
+          ]
+        });
+      };
+      tickSim();
+      simTimer = setInterval(tickSim, 5000);
+    }
+
+    function connectWebSocket(url) {
+      const clean = (url || '').trim();
+      if (!clean) return;
+      localStorage.setItem(STORAGE_KEY, clean);
+      stopSimulation();
+
+      if (socket) {
+        try { socket.close(); } catch (_) {}
+      }
+
+      setConnectionStatus(false, 'Connexion en cours...');
+      socket = new WebSocket(clean);
+
+      socket.onopen = () => {
+        setConnectionStatus(true, 'En direct (Render)');
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(event.data);
+          if (msg.type === 'telemetry' && msg.data) {
+            setConnectionStatus(true, 'En direct (Render)');
+            renderTelemetry(msg.data);
+          }
+        } catch (_) {}
+      };
+
+      socket.onclose = () => {
+        if (!simTimer) {
+          setConnectionStatus(false, 'Déconnecté');
+        }
+      };
+
+      socket.onerror = () => {
+        setConnectionStatus(false, 'Erreur WebSocket');
+      };
+    }
+
+    const savedUrl = localStorage.getItem(STORAGE_KEY) || '';
+    const inputEl = document.getElementById('ws-url-input');
+    inputEl.value = savedUrl;
+
+    document.getElementById('connect-ws-btn').addEventListener('click', () => {
+      connectWebSocket(inputEl.value);
+    });
+
+    document.getElementById('sim-btn').addEventListener('click', () => {
+      if (socket) {
+        try { socket.close(); } catch (_) {}
+        socket = null;
+      }
+      startSimulation();
+    });
+
+    if (savedUrl) {
+      connectWebSocket(savedUrl);
+    } else {
+      startSimulation();
+    }
+  </script>
+</body>
+</html>
