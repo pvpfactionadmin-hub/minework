@@ -3,86 +3,189 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MineWork — Supervision Minecraft</title>
+  <title>MineWork — Panel de Supervision Minecraft</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #121826;
-      --panel-2: #182032;
-      --border: #243049;
-      --text: #e6edf7;
-      --muted: #8b9bb4;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
-      --warn: #f59e0b;
-      --danger: #ef4444;
+      --bg: #070b14;
+      --bg-glow-1: rgba(56, 189, 248, 0.12);
+      --bg-glow-2: rgba(16, 185, 129, 0.10);
+      --panel: rgba(15, 23, 42, 0.72);
+      --panel-solid: #0f172a;
+      --panel-hover: rgba(30, 41, 59, 0.85);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-bright: rgba(56, 189, 248, 0.35);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --violet: #a855f7;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 15%, var(--bg-glow-1), transparent 40%),
+        radial-gradient(circle at 85% 80%, var(--bg-glow-2), transparent 45%);
       color: var(--text);
-      display: flex;
       min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
     }
 
+    /* Sidebar */
     aside {
-      width: 240px;
-      background: var(--panel);
+      width: 265px;
+      background: rgba(10, 15, 28, 0.88);
+      backdrop-filter: blur(16px);
       border-right: 1px solid var(--border);
-      padding: 20px;
+      padding: 24px 18px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      justify-content: space-between;
       flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      padding: 4px 8px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #041019;
+      font-size: 1.1rem;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-title {
+      font-weight: 800;
       font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 12px 12px 4px;
       font-weight: 700;
     }
 
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--warn);
-      box-shadow: 0 0 10px var(--warn);
-    }
-
-    .dot.live {
-      background: var(--accent-2);
-      box-shadow: 0 0 10px var(--accent-2);
-    }
-
     .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
       width: 100%;
-      text-align: left;
       background: transparent;
-      color: var(--muted);
       border: 1px solid transparent;
-      padding: 10px 12px;
-      border-radius: 8px;
+      color: var(--muted);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 500;
       cursor: pointer;
-      font-size: 0.95rem;
-      transition: 0.15s;
+      transition: all 0.18s ease;
+      text-align: left;
     }
 
-    .nav-btn:hover, .nav-btn.active {
-      background: var(--panel-2);
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      opacity: 0.8;
+      flex-shrink: 0;
+    }
+
+    .nav-btn:hover {
+      background: var(--panel-hover);
       color: var(--text);
-      border-color: var(--border);
     }
 
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.06));
+      border-color: var(--border-bright);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .nav-btn.active svg {
+      color: var(--cyan);
+      opacity: 1;
+    }
+
+    .sidebar-footer {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.8rem;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+    }
+
+    .pulse-dot.live {
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* Main Content */
     main {
       flex: 1;
-      padding: 24px;
-      max-width: 1300px;
+      padding: 28px 34px;
+      max-width: 1440px;
       width: 100%;
       margin: 0 auto;
     }
@@ -92,222 +195,595 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
+      gap: 16px;
+      margin-bottom: 28px;
     }
 
-    .status-pill {
+    .server-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
+      font-size: 0.78rem;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.88rem;
+      margin-bottom: 6px;
+      font-weight: 600;
     }
 
-    .grid {
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
       margin-bottom: 24px;
     }
 
     .card {
       background: var(--panel);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 20px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
-    .card-label {
+    .card:hover {
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .kpi-label {
       color: var(--muted);
-      font-size: 0.85rem;
-      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
     }
 
-    .card-value {
-      font-size: 1.7rem;
+    .kpi-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+    }
+
+    .kpi-icon.green { background: rgba(16, 185, 129, 0.12); color: var(--emerald); }
+    .kpi-icon.purple { background: rgba(168, 85, 247, 0.12); color: var(--violet); }
+    .kpi-icon.amber { background: rgba(245, 158, 11, 0.12); color: var(--amber); }
+
+    .kpi-value {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .kpi-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(148, 163, 184, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition: width 0.4s ease;
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .chart-title {
+      font-size: 1rem;
       font-weight: 700;
     }
 
-    .card-sub {
-      color: var(--muted);
-      font-size: 0.8rem;
-      margin-top: 6px;
+    .chart-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .chart-box {
+      width: 100%;
+      height: 150px;
+      background: rgba(7, 11, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    svg.sparkline {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Tables & Players */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
-    th, td {
+    th {
       text-align: left;
-      padding: 10px 12px;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border);
     }
 
-    th { color: var(--muted); font-weight: 600; }
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      vertical-align: middle;
+    }
 
-    .view { display: none; }
+    tr:hover td {
+      background: rgba(30, 41, 59, 0.35);
+    }
+
+    .player-cell {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .player-head {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+    }
+
+    .tag.good { background: rgba(16, 185, 129, 0.14); color: var(--emerald); }
+    .tag.warn { background: rgba(245, 158, 11, 0.14); color: var(--amber); }
+    .tag.bad { background: rgba(244, 63, 94, 0.14); color: var(--rose); }
+
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
+
+    /* Views */
+    .view { display: none; animation: fadeIn 0.2s ease; }
     .view.active { display: block; }
 
-    .form-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    input {
+    /* Inputs & Buttons */
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    input[type="text"] {
       flex: 1;
       min-width: 240px;
-      background: var(--panel-2);
-      color: var(--text);
+      background: rgba(7, 11, 20, 0.75);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: 'JetBrains Mono', monospace;
+      outline: none;
     }
 
-    button.primary {
-      background: var(--accent);
-      color: #061018;
+    input[type="text"]:focus {
+      border-color: var(--cyan);
+    }
+
+    .btn {
       border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
+      border-radius: 10px;
+      padding: 11px 18px;
       font-weight: 700;
+      font-size: 0.9rem;
       cursor: pointer;
+      transition: 0.16s;
     }
 
-    button.secondary {
-      background: var(--panel-2);
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), #0ea5e9);
+      color: #03111c;
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.9);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      cursor: pointer;
     }
 
-    .muted { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+    .btn-secondary:hover { border-color: var(--cyan); }
 
-    @media (max-width: 760px) {
+    pre.code-block {
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      margin-top: 12px;
+      line-height: 1.55;
+    }
+
+    .muted { color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
+
+    @media (max-width: 860px) {
       body { flex-direction: column; }
-      aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      aside {
+        width: 100%;
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      main { padding: 20px 16px; }
+      .charts-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <aside>
-    <div class="brand">
-      <span id="sidebar-dot" class="dot"></span>
-      <span>MineWork</span>
+    <div>
+      <div class="brand">
+        <div class="brand-logo">M</div>
+        <div>
+          <div class="brand-title">MineWork</div>
+          <div class="brand-sub">Telemetry & Live Ops</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Supervision</div>
+        <button class="nav-btn active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Vue d'ensemble
+        </button>
+        <button class="nav-btn" data-view="players">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Joueurs en ligne
+        </button>
+        <button class="nav-btn" data-view="worlds">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Mondes & Charge
+        </button>
+
+        <div class="nav-label">Configuration</div>
+        <button class="nav-btn" data-view="link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Liaison & Scripts
+        </button>
+      </div>
     </div>
-    <button class="nav-btn active" data-view="overview">Vue d'ensemble</button>
-    <button class="nav-btn" data-view="players">Joueurs</button>
-    <button class="nav-btn" data-view="link">Liaison & Scripts</button>
+
+    <div class="sidebar-footer">
+      <div class="status-row">
+        <span id="sidebar-dot" class="pulse-dot"></span>
+        <span id="sidebar-status">Initialisation...</span>
+      </div>
+      <div class="muted" id="sidebar-uptime">Uptime : 0h 0m 0s</div>
+    </div>
   </aside>
 
   <main>
     <header>
       <div>
-        <h1 id="server-title">MineWork — Serveur Minecraft</h1>
-        <p class="muted" id="last-update">En attente de données...</p>
+        <div class="server-badge">PAPER 26.1.2 • TEMPS RÉEL</div>
+        <h1 id="server-title">MineWork — KronosPVP</h1>
       </div>
-      <div class="status-pill">
-        <span id="header-dot" class="dot"></span>
-        <span id="connection-label">Simulation locale</span>
+      <div class="header-actions">
+        <div class="pill">
+          <span class="muted">Dernier paquet :</span>
+          <span class="mono" id="last-update">--:--:--</span>
+        </div>
+        <div class="pill">
+          <span id="header-dot" class="pulse-dot"></span>
+          <span id="connection-label">Connexion...</span>
+        </div>
       </div>
     </header>
 
+    <!-- VUE D'ENSEMBLE -->
     <section id="view-overview" class="view active">
-      <div class="grid">
+      <div class="kpi-grid">
         <div class="card">
-          <div class="card-label">TPS</div>
-          <div class="card-value" id="kpi-tps">20.00</div>
-          <div class="card-sub" id="kpi-mspt">MSPT : 12.0 ms</div>
+          <div class="kpi-top">
+            <span class="kpi-label">TPS SERVEUR</span>
+            <div class="kpi-icon green">⚡</div>
+          </div>
+          <div class="kpi-value" id="kpi-tps">20.00</div>
+          <div class="progress-bar"><div class="progress-fill" id="bar-tps" style="width: 100%"></div></div>
+          <div class="kpi-footer">
+            <span id="kpi-mspt">MSPT : 0.0 ms</span>
+            <span id="kpi-tps-state" class="tag good">Optimal</span>
+          </div>
         </div>
+
         <div class="card">
-          <div class="card-label">Joueurs en ligne</div>
-          <div class="card-value" id="kpi-players">0 / 20</div>
-          <div class="card-sub" id="kpi-uptime">Uptime : 0s</div>
+          <div class="kpi-top">
+            <span class="kpi-label">MÉMOIRE RAM</span>
+            <div class="kpi-icon">🧠</div>
+          </div>
+          <div class="kpi-value" id="kpi-ram">0 Mo</div>
+          <div class="progress-bar"><div class="progress-fill" id="bar-ram" style="width: 0%"></div></div>
+          <div class="kpi-footer">
+            <span id="kpi-ram-max">Max : 0 Mo</span>
+            <span id="kpi-ram-pct" class="mono">0 %</span>
+          </div>
         </div>
+
         <div class="card">
-          <div class="card-label">Mémoire RAM</div>
-          <div class="card-value" id="kpi-ram">0 / 0 Mo</div>
-          <div class="card-sub" id="kpi-ram-pct">0 % utilisée</div>
+          <div class="kpi-top">
+            <span class="kpi-label">JOUEURS CONNECTÉS</span>
+            <div class="kpi-icon purple">👥</div>
+          </div>
+          <div class="kpi-value" id="kpi-players">0 / 20</div>
+          <div class="progress-bar"><div class="progress-fill" id="bar-players" style="width: 0%"></div></div>
+          <div class="kpi-footer">
+            <span id="kpi-avg-ping">Ping moyen : 0 ms</span>
+            <span>Slots</span>
+          </div>
         </div>
+
         <div class="card">
-          <div class="card-label">Monde</div>
-          <div class="card-value" id="kpi-chunks">0</div>
-          <div class="card-sub" id="kpi-entities">0 entités chargées</div>
+          <div class="kpi-top">
+            <span class="kpi-label">CHUNKS & ENTITÉS</span>
+            <div class="kpi-icon amber">🌍</div>
+          </div>
+          <div class="kpi-value" id="kpi-chunks">0</div>
+          <div class="progress-bar"><div class="progress-fill" id="bar-entities" style="width: 25%"></div></div>
+          <div class="kpi-footer">
+            <span id="kpi-entities">0 entités actives</span>
+            <span>Chunks</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <div class="chart-header">
+            <span class="chart-title">Historique TPS (Temps réel)</span>
+            <span class="chart-badge" id="chart-tps-badge">20.00 TPS</span>
+          </div>
+          <div class="chart-box">
+            <svg id="svg-tps" class="sparkline" viewBox="0 0 400 120" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chart-header">
+            <span class="chart-title">Consommation Mémoire RAM (Mo)</span>
+            <span class="chart-badge" id="chart-ram-badge">0 Mo</span>
+          </div>
+          <div class="chart-box">
+            <svg id="svg-ram" class="sparkline" viewBox="0 0 400 120" preserveAspectRatio="none"></svg>
+          </div>
         </div>
       </div>
 
       <div class="card">
-        <h3>Aperçu rapide des joueurs</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Pseudo</th>
-              <th>Monde</th>
-              <th>Ping</th>
-              <th>Temps de jeu</th>
-            </tr>
-          </thead>
-          <tbody id="overview-players-body">
-            <tr><td colspan="4" class="muted">Aucun joueur connecté.</td></tr>
-          </tbody>
-        </table>
+        <div class="section-header">
+          <h3>Activité des joueurs en direct</h3>
+          <span class="muted" id="overview-count">0 connecté(s)</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Joueur</th>
+                <th>Monde</th>
+                <th>Position</th>
+                <th>Ping</th>
+                <th>K / D</th>
+                <th>Temps de jeu</th>
+              </tr>
+            </thead>
+            <tbody id="overview-players-body">
+              <tr><td colspan="6" class="muted">En attente de joueurs...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
+    <!-- VUE JOUEURS -->
     <section id="view-players" class="view">
       <div class="card">
-        <h3>Joueurs connectés</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Pseudo</th>
-              <th>Monde</th>
-              <th>Coordonnées</th>
-              <th>Ping</th>
-              <th>Kills / Morts</th>
-              <th>Temps (min)</th>
-            </tr>
-          </thead>
-          <tbody id="players-table-body">
-            <tr><td colspan="6" class="muted">Aucun joueur connecté.</td></tr>
-          </tbody>
-        </table>
+        <div class="section-header">
+          <div>
+            <h3>Liste complète des joueurs</h3>
+            <p class="muted">Données synchronisées toutes les 5 secondes depuis Paper</p>
+          </div>
+          <input type="text" id="player-search" placeholder="Rechercher un pseudo ou un monde..." style="max-width: 300px;" />
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Joueur</th>
+                <th>UUID</th>
+                <th>Monde</th>
+                <th>Coordonnées (X, Y, Z)</th>
+                <th>Latence</th>
+                <th>Kills / Morts</th>
+                <th>Session / Total</th>
+              </tr>
+            </thead>
+            <tbody id="players-table-body">
+              <tr><td colspan="7" class="muted">Aucun joueur connecté.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
-    <section id="view-link" class="view">
+    <!-- VUE MONDES -->
+    <section id="view-worlds" class="view">
       <div class="card">
-        <h3>Connexion WebSocket au relais Render</h3>
-        <p class="muted">
-          Colle l'adresse de ton relais en <strong>wss://</strong> (ex. <code>wss://minework-relay.onrender.com</code>).
-        </p>
-        <div class="form-row">
-          <input id="ws-url-input" type="text" placeholder="wss://minework-relay.onrender.com" />
-          <button class="primary" id="connect-ws-btn" type="button">Connecter</button>
-          <button class="secondary" id="sim-btn" type="button">Mode simulation</button>
+        <div class="section-header">
+          <div>
+            <h3>Répartition par monde</h3>
+            <p class="muted">Charge globale des chunks, entités et présence des joueurs</p>
+          </div>
         </div>
+        <div class="kpi-grid" style="margin-bottom: 0;">
+          <div class="card" style="background: rgba(7,11,20,0.5);">
+            <div class="kpi-label">TOTAL CHUNKS CHARGÉS</div>
+            <div class="kpi-value" id="world-total-chunks">0</div>
+            <div class="kpi-footer"><span>Tous mondes confondus</span></div>
+          </div>
+          <div class="card" style="background: rgba(7,11,20,0.5);">
+            <div class="kpi-label">TOTAL ENTITÉS</div>
+            <div class="kpi-value" id="world-total-entities">0</div>
+            <div class="kpi-footer"><span>Mobs, items, joueurs</span></div>
+          </div>
+          <div class="card" style="background: rgba(7,11,20,0.5);">
+            <div class="kpi-label">MSPT MOYEN</div>
+            <div class="kpi-value" id="world-mspt">0.0 ms</div>
+            <div class="kpi-footer"><span>Limite tick : 50.0 ms</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE LIAISON & SCRIPTS -->
+    <section id="view-link" class="view">
+      <div class="card" style="margin-bottom: 18px;">
+        <h3>Connexion au relais WebSocket (Render)</h3>
+        <p class="muted" style="margin-top: 6px;">
+          Adresse du relais sécurisé en <strong>wss://</strong>. Le panel se reconnecte automatiquement en cas de mise en veille du relais gratuit.
+        </p>
+        <div class="input-row">
+          <input id="ws-url-input" type="text" value="wss://minework.onrender.com" placeholder="wss://minework.onrender.com" />
+          <button class="btn btn-primary" id="connect-ws-btn" type="button">Connecter en direct</button>
+          <button class="btn btn-secondary" id="sim-btn" type="button">Tester en simulation</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Configuration du plugin MineWorkAgent (config.yml)</h3>
+        <p class="muted" style="margin-top: 6px;">
+          Fichier situé dans <code>plugins/MineWorkAgent/config.yml</code> sur ton serveur AcoreHosting :
+        </p>
+        <pre class="code-block">endpoint: "https://minework.onrender.com/api/ingest"
+server-name: "KronosPVP"
+interval-seconds: 5</pre>
       </div>
     </section>
   </main>
 
   <script>
+    const DEFAULT_WSS = 'wss://minework.onrender.com';
     const STORAGE_KEY = 'minework_wss_url';
-    let socket = null;
-    let simTimer = null;
-    let isLive = false;
 
+    let socket = null;
+    let reconnectTimer = null;
+    let simTimer = null;
+    let latestData = null;
+
+    const tpsHistory = [];
+    const ramHistory = [];
+    const MAX_POINTS = 30;
+
+    // Navigation
     const navButtons = document.querySelectorAll('.nav-btn');
     const views = document.querySelectorAll('.view');
     navButtons.forEach((btn) => {
@@ -319,82 +795,197 @@
       });
     });
 
-    function formatUptime(sec) {
-      const s = Number(sec || 0);
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const r = s % 60;
-      return `${h}h ${m}m ${r}s`;
-    }
-
-    function setConnectionStatus(live, label) {
-      isLive = live;
-      document.getElementById('sidebar-dot').classList.toggle('live', live);
-      document.getElementById('header-dot').classList.toggle('live', live);
-      document.getElementById('connection-label').textContent = label;
-    }
-
-    function renderTelemetry(data) {
-      if (!data) return;
-      document.getElementById('server-title').textContent = `MineWork — ${data.serverName || 'Serveur Minecraft'}`;
-      document.getElementById('last-update').textContent = `Dernière mise à jour : ${new Date().toLocaleTimeString('fr-FR')}`;
-
-      const tps = Number(data.tps ?? 20).toFixed(2);
-      const mspt = Number(data.mspt ?? 0).toFixed(1);
-      document.getElementById('kpi-tps').textContent = tps;
-      document.getElementById('kpi-mspt').textContent = `MSPT : ${mspt} ms`;
-
-      const online = Number(data.onlinePlayers ?? 0);
-      const maxP = Number(data.maxPlayers ?? 20);
-      document.getElementById('kpi-players').textContent = `${online} / ${maxP}`;
-      document.getElementById('kpi-uptime').textContent = `Uptime : ${formatUptime(data.uptimeSeconds)}`;
-
-      const used = Number(data.ramUsedMb ?? 0);
-      const maxRam = Math.max(1, Number(data.ramMaxMb ?? 1));
-      const pct = Math.min(100, Math.round((used / maxRam) * 100));
-      document.getElementById('kpi-ram').textContent = `${used} / ${maxRam} Mo`;
-      document.getElementById('kpi-ram-pct').textContent = `${pct} % utilisée`;
-
-      document.getElementById('kpi-chunks').textContent = Number(data.chunks ?? 0);
-      document.getElementById('kpi-entities').textContent = `${Number(data.entities ?? 0)} entités chargées`;
-
-      const players = Array.isArray(data.players) ? data.players : [];
-      const overviewBody = document.getElementById('overview-players-body');
-      const playersBody = document.getElementById('players-table-body');
-
-      if (players.length === 0) {
-        overviewBody.innerHTML = '<tr><td colspan="4" class="muted">Aucun joueur connecté.</td></tr>';
-        playersBody.innerHTML = '<tr><td colspan="6" class="muted">Aucun joueur connecté.</td></tr>';
-        return;
-      }
-
-      overviewBody.innerHTML = players.map((p) => `
-        <tr>
-          <td><strong>${escapeHtml(p.name)}</strong></td>
-          <td>${escapeHtml(p.world || 'world')}</td>
-          <td>${Number(p.ping ?? 0)} ms</td>
-          <td>${Number(p.playtimeMinutes ?? 0)} min</td>
-        </tr>
-      `).join('');
-
-      playersBody.innerHTML = players.map((p) => `
-        <tr>
-          <td><strong>${escapeHtml(p.name)}</strong></td>
-          <td>${escapeHtml(p.world || 'world')}</td>
-          <td>${escapeHtml(p.coords || '0, 0, 0')}</td>
-          <td>${Number(p.ping ?? 0)} ms</td>
-          <td>${Number(p.kills ?? 0)} / ${Number(p.deaths ?? 0)}</td>
-          <td>${Number(p.playtimeMinutes ?? 0)}</td>
-        </tr>
-      `).join('');
-    }
-
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&')
         .replace(/</g, '<')
         .replace(/>/g, '>')
         .replace(/"/g, '"');
+    }
+
+    function formatUptime(sec) {
+      const s = Number(sec || 0);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return d > 0 ? `${d}j ${h}h ${m}m` : `${h}h ${m}m ${r}s`;
+    }
+
+    function pingClass(ping) {
+      const p = Number(ping || 0);
+      if (p <= 60) return 'good';
+      if (p <= 130) return 'warn';
+      return 'bad';
+    }
+
+    function setStatus(live, text) {
+      document.getElementById('sidebar-dot').classList.toggle('live', live);
+      document.getElementById('header-dot').classList.toggle('live', live);
+      document.getElementById('sidebar-status').textContent = text;
+      document.getElementById('connection-label').textContent = text;
+    }
+
+    function drawSparkline(svgId, values, minVal, maxVal, strokeColor, fillId) {
+      const svg = document.getElementById(svgId);
+      if (!svg || values.length === 0) return;
+
+      const w = 400;
+      const h = 120;
+      const pad = 10;
+      const range = Math.max(0.001, maxVal - minVal);
+
+      const points = values.map((val, idx) => {
+        const x = values.length === 1 ? w / 2 : (idx / (MAX_POINTS - 1)) * w;
+        const norm = Math.max(0, Math.min(1, (val - minVal) / range));
+        const y = h - pad - norm * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+
+      const linePath = `M ${points.join(' L ')}`;
+      const lastX = points[points.length - 1].split(',')[0];
+      const firstX = points[0].split(',')[0];
+      const areaPath = `${linePath} L ${lastX},${h} L ${firstX},${h} Z`;
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="${fillId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        <path d="${areaPath}" fill="url(#${fillId})" />
+        <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      `;
+    }
+
+    function renderPlayersTables(players, filter = '') {
+      const q = filter.trim().toLowerCase();
+      const filtered = players.filter((p) =>
+        !q ||
+        String(p.name || '').toLowerCase().includes(q) ||
+        String(p.world || '').toLowerCase().includes(q)
+      );
+
+      const overviewBody = document.getElementById('overview-players-body');
+      const fullBody = document.getElementById('players-table-body');
+
+      if (players.length === 0) {
+        overviewBody.innerHTML = '<tr><td colspan="6" class="muted">Aucun joueur connecté actuellement.</td></tr>';
+      } else {
+        overviewBody.innerHTML = players.map((p) => {
+          const name = escapeHtml(p.name);
+          return `
+            <tr>
+              <td>
+                <div class="player-cell">
+                  <img class="player-head" src="https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/32" alt="" />
+                  <strong>${name}</strong>
+                </div>
+              </td>
+              <td><span class="tag">${escapeHtml(p.world || 'world')}</span></td>
+              <td class="mono">${escapeHtml(p.coords || '0, 0, 0')}</td>
+              <td><span class="tag ${pingClass(p.ping)}">${Number(p.ping ?? 0)} ms</span></td>
+              <td class="mono">${Number(p.kills ?? 0)} / ${Number(p.deaths ?? 0)}</td>
+              <td class="mono">${Number(p.playtimeMinutes ?? 0)} min</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      if (filtered.length === 0) {
+        fullBody.innerHTML = '<tr><td colspan="7" class="muted">Aucun joueur trouvé.</td></tr>';
+      } else {
+        fullBody.innerHTML = filtered.map((p) => {
+          const name = escapeHtml(p.name);
+          return `
+            <tr>
+              <td>
+                <div class="player-cell">
+                  <img class="player-head" src="https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/32" alt="" />
+                  <strong>${name}</strong>
+                </div>
+              </td>
+              <td class="mono muted">${escapeHtml(p.uuid || '-')}</td>
+              <td><span class="tag">${escapeHtml(p.world || 'world')}</span></td>
+              <td class="mono">${escapeHtml(p.coords || '0, 0, 0')}</td>
+              <td><span class="tag ${pingClass(p.ping)}">${Number(p.ping ?? 0)} ms</span></td>
+              <td class="mono">${Number(p.kills ?? 0)} / ${Number(p.deaths ?? 0)}</td>
+              <td class="mono">${Number(p.playtimeMinutes ?? 0)} min</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderTelemetry(data) {
+      if (!data) return;
+      latestData = data;
+
+      document.getElementById('server-title').textContent = `MineWork — ${data.serverName || 'Serveur Minecraft'}`;
+      document.getElementById('last-update').textContent = new Date().toLocaleTimeString('fr-FR');
+      document.getElementById('sidebar-uptime').textContent = `Uptime : ${formatUptime(data.uptimeSeconds)}`;
+
+      const tps = Number(data.tps ?? 20);
+      const mspt = Number(data.mspt ?? 0);
+      document.getElementById('kpi-tps').textContent = tps.toFixed(2);
+      document.getElementById('kpi-mspt').textContent = `MSPT : ${mspt.toFixed(1)} ms`;
+      document.getElementById('bar-tps').style.width = `${Math.min(100, (tps / 20) * 100)}%`;
+
+      const tpsState = document.getElementById('kpi-tps-state');
+      if (tps >= 19.0) {
+        tpsState.textContent = 'Optimal';
+        tpsState.className = 'tag good';
+      } else if (tps >= 16.0) {
+        tpsState.textContent = 'Moyen';
+        tpsState.className = 'tag warn';
+      } else {
+        tpsState.textContent = 'Surchargé';
+        tpsState.className = 'tag bad';
+      }
+
+      const ramUsed = Number(data.ramUsedMb ?? 0);
+      const ramMax = Math.max(1, Number(data.ramMaxMb ?? 1));
+      const ramPct = Math.min(100, Math.round((ramUsed / ramMax) * 100));
+      document.getElementById('kpi-ram').textContent = `${ramUsed} Mo`;
+      document.getElementById('kpi-ram-max').textContent = `Max : ${ramMax} Mo`;
+      document.getElementById('kpi-ram-pct').textContent = `${ramPct} %`;
+      document.getElementById('bar-ram').style.width = `${ramPct}%`;
+
+      const players = Array.isArray(data.players) ? data.players : [];
+      const online = Number(data.onlinePlayers ?? players.length);
+      const maxPlayers = Math.max(1, Number(data.maxPlayers ?? 20));
+      document.getElementById('kpi-players').textContent = `${online} / ${maxPlayers}`;
+      document.getElementById('bar-players').style.width = `${Math.min(100, (online / maxPlayers) * 100)}%`;
+      document.getElementById('overview-count').textContent = `${online} connecté(s)`;
+
+      const avgPing = players.length
+        ? Math.round(players.reduce((acc, p) => acc + Number(p.ping || 0), 0) / players.length)
+        : 0;
+      document.getElementById('kpi-avg-ping').textContent = `Ping moyen : ${avgPing} ms`;
+
+      const chunks = Number(data.chunks ?? 0);
+      const entities = Number(data.entities ?? 0);
+      document.getElementById('kpi-chunks').textContent = chunks;
+      document.getElementById('kpi-entities').textContent = `${entities} entités actives`;
+      document.getElementById('bar-entities').style.width = `${Math.min(100, (entities / 1000) * 100)}%`;
+
+      document.getElementById('world-total-chunks').textContent = chunks;
+      document.getElementById('world-total-entities').textContent = entities;
+      document.getElementById('world-mspt').textContent = `${mspt.toFixed(1)} ms`;
+
+      // Historique graphiques
+      tpsHistory.push(tps);
+      if (tpsHistory.length > MAX_POINTS) tpsHistory.shift();
+      document.getElementById('chart-tps-badge').textContent = `${tps.toFixed(2)} TPS`;
+      drawSparkline('svg-tps', tpsHistory, 10, 20.5, '#10b981', 'grad-tps');
+
+      ramHistory.push(ramUsed);
+      if (ramHistory.length > MAX_POINTS) ramHistory.shift();
+      document.getElementById('chart-ram-badge').textContent = `${ramUsed} Mo`;
+      drawSparkline('svg-ram', ramHistory, 0, ramMax, '#38bdf8', 'grad-ram');
+
+      renderPlayersTables(players, document.getElementById('player-search').value);
     }
 
     function stopSimulation() {
@@ -406,53 +997,59 @@
 
     function startSimulation() {
       stopSimulation();
-      setConnectionStatus(false, 'Simulation locale');
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      if (socket) {
+        try { socket.close(); } catch (_) {}
+        socket = null;
+      }
+      setStatus(false, 'Mode simulation');
       let ticks = 0;
-      const tickSim = () => {
+      const run = () => {
         ticks += 5;
         renderTelemetry({
-          serverName: 'Demo AcoreHosting',
-          tps: 19.85 + Math.sin(ticks / 10) * 0.12,
-          mspt: 14.2 + Math.cos(ticks / 8) * 1.5,
-          ramUsedMb: 920 + Math.round(Math.sin(ticks / 12) * 60),
+          serverName: 'KronosPVP (Démo)',
+          tps: 19.92 + Math.sin(ticks / 8) * 0.08,
+          mspt: 11.4 + Math.cos(ticks / 6) * 1.2,
+          ramUsedMb: 1120 + Math.round(Math.sin(ticks / 10) * 85),
           ramMaxMb: 2048,
           onlinePlayers: 2,
-          maxPlayers: 20,
-          chunks: 312,
-          entities: 148,
+          maxPlayers: 50,
+          chunks: 420,
+          entities: 164,
           uptimeSeconds: ticks,
           players: [
-            { name: 'SteveDemo', world: 'world', coords: '124, 68, -42', ping: 28, kills: 14, deaths: 2, playtimeMinutes: 45 },
-            { name: 'AlexDemo', world: 'world_nether', coords: '-18, 54, 91', ping: 41, kills: 7, deaths: 1, playtimeMinutes: 19 }
+            { name: 'SteveQuest', uuid: 'demo-1', world: 'world', coords: '-28, 110, 70', ping: 12, kills: 4, deaths: 2, playtimeMinutes: 217 },
+            { name: 'Notch', uuid: 'demo-2', world: 'factions1', coords: '412, 68, -190', ping: 34, kills: 19, deaths: 1, playtimeMinutes: 540 }
           ]
         });
       };
-      tickSim();
-      simTimer = setInterval(tickSim, 5000);
+      run();
+      simTimer = setInterval(run, 5000);
     }
 
     function connectWebSocket(url) {
-      const clean = (url || '').trim();
+      const clean = (url || DEFAULT_WSS).trim();
       if (!clean) return;
       localStorage.setItem(STORAGE_KEY, clean);
       stopSimulation();
+      if (reconnectTimer) clearTimeout(reconnectTimer);
 
       if (socket) {
         try { socket.close(); } catch (_) {}
       }
 
-      setConnectionStatus(false, 'Connexion en cours...');
+      setStatus(false, 'Connexion au relais...');
       socket = new WebSocket(clean);
 
       socket.onopen = () => {
-        setConnectionStatus(true, 'En direct (Render)');
+        setStatus(true, 'En direct (Render)');
       };
 
       socket.onmessage = (event) => {
         try {
           const msg = JSON.parse(event.data);
           if (msg.type === 'telemetry' && msg.data) {
-            setConnectionStatus(true, 'En direct (Render)');
+            setStatus(true, 'En direct (Render)');
             renderTelemetry(msg.data);
           }
         } catch (_) {}
@@ -460,36 +1057,35 @@
 
       socket.onclose = () => {
         if (!simTimer) {
-          setConnectionStatus(false, 'Déconnecté');
+          setStatus(false, 'Reconnexion...');
+          reconnectTimer = setTimeout(() => connectWebSocket(clean), 4000);
         }
       };
 
       socket.onerror = () => {
-        setConnectionStatus(false, 'Erreur WebSocket');
+        setStatus(false, 'Erreur WebSocket');
       };
     }
 
-    const savedUrl = localStorage.getItem(STORAGE_KEY) || '';
+    document.getElementById('player-search').addEventListener('input', (e) => {
+      if (latestData && Array.isArray(latestData.players)) {
+        renderPlayersTables(latestData.players, e.target.value);
+      }
+    });
+
     const inputEl = document.getElementById('ws-url-input');
-    inputEl.value = savedUrl;
+    const saved = localStorage.getItem(STORAGE_KEY) || DEFAULT_WSS;
+    inputEl.value = saved;
 
     document.getElementById('connect-ws-btn').addEventListener('click', () => {
       connectWebSocket(inputEl.value);
     });
 
     document.getElementById('sim-btn').addEventListener('click', () => {
-      if (socket) {
-        try { socket.close(); } catch (_) {}
-        socket = null;
-      }
       startSimulation();
     });
 
-    if (savedUrl) {
-      connectWebSocket(savedUrl);
-    } else {
-      startSimulation();
-    }
+    connectWebSocket(saved);
   </script>
 </body>
 </html>
