@@ -35,7 +35,7 @@ public class MineWorkAgent extends JavaPlugin {
                 .build();
 
         long ticks = interval * 20L;
-        Bukkit.getScheduler().runTaskTimerAsynchronously(this, this::pushTelemetry, 40L, ticks);
+        Bukkit.getScheduler().runTaskTimer(this, this::pushTelemetry, 40L, ticks);
         getLogger().info("MineWorkAgent activé ! Envoi toutes les " + interval + "s vers " + endpoint);
     }
 
