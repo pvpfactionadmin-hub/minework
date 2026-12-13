@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,21 +8,40 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
+    :root[data-theme="dark"] {
       --bg: #080b10;
+      --sidebar-bg: #0a0e16;
       --panel: #0e141f;
       --panel-2: #131c2b;
       --panel-dark: #070a0f;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-hi: rgba(245, 158, 11, 0.45);
+      --border: rgba(148, 163, 184, 0.15);
+      --border-hi: rgba(245, 158, 11, 0.5);
       --text: #f8fafc;
       --muted: #8b9bb4;
+      --sub: #64748b;
       --accent: #f59e0b;
       --accent-2: #38bdf8;
       --good: #10b981;
       --warn: #f59e0b;
       --bad: #ef4444;
-      --violet: #a855f7;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f1f5f9;
+      --sidebar-bg: #ffffff;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --panel-dark: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-hi: rgba(217, 119, 6, 0.55);
+      --text: #0f172a;
+      --muted: #475569;
+      --sub: #64748b;
+      --accent: #d97706;
+      --accent-2: #0284c7;
+      --good: #059669;
+      --warn: #d97706;
+      --bad: #dc2626;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,17 +49,15 @@
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
-      background-image:
-        linear-gradient(180deg, rgba(245, 158, 11, 0.045) 0%, transparent 260px),
-        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.06), transparent 42%);
       color: var(--text);
       min-height: 100vh;
       display: flex;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     aside {
-      width: 260px;
-      background: #0a0e16;
+      width: 255px;
+      background: var(--sidebar-bg);
       border-right: 1px solid var(--border);
       padding: 20px 14px;
       display: flex;
@@ -70,19 +87,18 @@
       place-items: center;
       font-weight: 800;
       color: #090c10;
-      font-size: 1.15rem;
-      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.25);
+      font-size: 1.1rem;
     }
 
-    .brand-title { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .brand-title { font-weight: 800; font-size: 1.12rem; }
     .brand-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
 
     .nav-group { display: flex; flex-direction: column; gap: 4px; }
     .nav-label {
       font-size: 0.68rem;
       text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: #64748b;
+      letter-spacing: 0.08em;
+      color: var(--sub);
       padding: 12px 12px 5px;
       font-weight: 700;
     }
@@ -106,9 +122,9 @@
 
     .nav-btn:hover { background: var(--panel-2); color: var(--text); }
     .nav-btn.active {
-      background: rgba(245, 158, 11, 0.12);
+      background: rgba(245, 158, 11, 0.14);
       border-color: var(--border-hi);
-      color: #fef3c7;
+      color: var(--text);
     }
 
     .nav-count {
@@ -116,12 +132,12 @@
       font-size: 0.72rem;
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.12);
+      background: var(--panel-dark);
       color: var(--text);
     }
 
     .sidebar-footer {
-      background: var(--panel);
+      background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
@@ -145,18 +161,10 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .meta-strip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-
+    .meta-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
     .chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
       font-size: 0.72rem;
       font-weight: 700;
       font-family: 'JetBrains Mono', monospace;
@@ -166,11 +174,10 @@
       border: 1px solid var(--border);
       color: var(--muted);
     }
+    .chip.amber { color: var(--accent); border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
+    .chip.sky { color: var(--accent-2); border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.1); }
 
-    .chip.amber { color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.08); }
-    .chip.sky { color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.08); }
-
-    h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; }
+    h1 { font-size: 1.62rem; font-weight: 800; letter-spacing: -0.02em; }
 
     .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .pill {
@@ -185,12 +192,24 @@
       font-weight: 600;
     }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
     }
+    .theme-btn:hover { border-color: var(--border-hi); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 16px; }
 
     .card {
       background: var(--panel);
@@ -200,31 +219,60 @@
       margin-bottom: 16px;
     }
 
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .card-title { font-size: 0.98rem; font-weight: 700; }
     .card-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
     .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
-    .kpi-val { font-size: 1.65rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+    .kpi-val { font-size: 1.62rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
     .kpi-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.78rem; color: var(--muted); }
 
-    .bar { width: 100%; height: 6px; background: rgba(148, 163, 184, 0.14); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar { width: 100%; height: 6px; background: var(--panel-dark); border-radius: 999px; overflow: hidden; margin-top: 8px; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; background: var(--accent); }
     .bar-fill.good { background: var(--good); }
     .bar-fill.sky { background: var(--accent-2); }
     .bar-fill.hp { background: var(--bad); }
     .bar-fill.food { background: var(--warn); }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; margin-bottom: 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    /* RAM stack propre en HTML/CSS */
+    .ram-stack-box {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ram-stacked-bar {
+      width: 100%;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .ram-seg-used { background: var(--accent-2); height: 100%; transition: width 0.35s ease; }
+    .ram-seg-free { background: var(--good); height: 100%; transition: width 0.35s ease; }
+
+    .ram-legend {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      font-size: 0.78rem;
+    }
+
+    .ram-leg-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .ram-leg-title { color: var(--muted); font-size: 0.72rem; font-weight: 600; }
+    .ram-leg-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; margin-top: 2px; font-size: 0.86rem; }
 
     .chart-wrap {
       background: var(--panel-dark);
@@ -257,16 +305,16 @@
       font-size: 0.73rem;
       font-weight: 700;
       font-family: 'JetBrains Mono', monospace;
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
+      background: var(--panel-dark);
+      color: var(--text);
     }
-    .tag.good { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-    .tag.warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-    .tag.bad { background: rgba(239, 68, 68, 0.16); color: #f87171; }
-    .tag.sky { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; }
-    .tag.op { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); }
+    .tag.good { background: rgba(16, 185, 129, 0.16); color: var(--good); }
+    .tag.warn { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
+    .tag.bad { background: rgba(239, 68, 68, 0.16); color: var(--bad); }
+    .tag.sky { background: rgba(56, 189, 248, 0.16); color: var(--accent-2); }
+    .tag.op { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
 
-    .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(375px, 1fr)); gap: 16px; }
+    .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(370px, 1fr)); gap: 16px; }
     .p-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -276,7 +324,6 @@
       flex-direction: column;
       gap: 11px;
     }
-    .p-card:hover { border-color: var(--border-hi); }
     .p-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .p-id { display: flex; align-items: center; gap: 11px; }
     .p-ava { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-dark); }
@@ -301,7 +348,7 @@
       justify-content: space-between;
       align-items: center;
       background: var(--panel-dark);
-      border: 1px solid rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border);
       border-radius: 7px;
       padding: 6px 9px;
       font-size: 0.76rem;
@@ -311,7 +358,7 @@
 
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th { text-align: left; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    td { padding: 11px 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border); }
 
     .view { display: none; }
     .view.active { display: block; }
@@ -326,7 +373,6 @@
       font-size: 0.85rem;
       outline: none;
     }
-    input[type="text"]:focus { border-color: var(--accent); }
 
     .btn { border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
     .btn-amber { background: var(--accent); color: #090c10; }
@@ -339,7 +385,6 @@
       padding: 12px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.78rem;
-      color: #cbd5e1;
       overflow-x: auto;
       margin-top: 10px;
     }
@@ -351,7 +396,7 @@
       body { flex-direction: column; }
       aside { width: 100%; height: auto; position: static; }
       main { padding: 18px 14px; }
-      .grid-2, .players-grid { grid-template-columns: 1fr; }
+      .grid-2, .players-grid, .ram-legend { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -402,6 +447,7 @@
       </div>
 
       <div class="header-right">
+        <button type="button" class="theme-btn" id="theme-toggle">Mode Clair</button>
         <div class="pill">
           <span class="muted">Synchro :</span>
           <span class="mono" id="last-sync">--:--:--</span>
@@ -461,7 +507,7 @@
           <div class="card-head">
             <div>
               <div class="card-title">Courbe RAM JVM (Mo)</div>
-              <div class="card-sub">Mémoire allouée utilisée en direct</div>
+              <div class="card-sub">Mémoire utilisée en direct</div>
             </div>
             <span class="tag sky" id="g-ram-val">0 Mo</span>
           </div>
@@ -473,7 +519,7 @@
         <div class="card-head">
           <div>
             <div class="card-title">Rétention — Aperçu 1h / 24h / 7j / 30j</div>
-            <div class="card-sub">Taux de présence & activité cumulée sur chaque fenêtre</div>
+            <div class="card-sub">Taux de présence sur chaque fenêtre</div>
           </div>
         </div>
         <div class="chart-wrap" style="height:185px;"><svg id="svg-retention-bars" class="graph" viewBox="0 0 600 165" preserveAspectRatio="none"></svg></div>
@@ -486,7 +532,7 @@
         <div class="card-head">
           <div>
             <div class="card-title">Graphiques de Rétention & Activité</div>
-            <div class="card-sub">Compare 1h, 24h, 7 jours et 30 jours sur la rétention, le pic joueurs et les blocs cassés</div>
+            <div class="card-sub">Compare 1h, 24h, 7 jours et 30 jours</div>
           </div>
           <div class="seg-group" id="ret-metric-switch">
             <button class="seg-btn active" data-metric="retentionPct">Rétention %</button>
@@ -558,20 +604,39 @@
           <div class="card-head">
             <div>
               <div class="card-title">Répartition RAM (Utilisée / Libre / Marge Max)</div>
-              <div class="card-sub">Visualisation directe de l'empreinte mémoire</div>
+              <div class="card-sub">Visualisation nette de l'empreinte mémoire</div>
             </div>
           </div>
-          <div class="chart-wrap" style="height:175px;"><svg id="svg-ram-breakdown" class="graph" viewBox="0 0 500 155" preserveAspectRatio="none"></svg></div>
+          <div class="ram-stack-box">
+            <div class="ram-stacked-bar">
+              <div class="ram-seg-used" id="ram-seg-used" style="width:12%"></div>
+              <div class="ram-seg-free" id="ram-seg-free" style="width:8%"></div>
+            </div>
+            <div class="ram-legend">
+              <div class="ram-leg-item">
+                <div class="ram-leg-title">Utilisée</div>
+                <div class="ram-leg-val" id="leg-used">0 Mo</div>
+              </div>
+              <div class="ram-leg-item">
+                <div class="ram-leg-title">Libre dans Heap</div>
+                <div class="ram-leg-val" id="leg-free">0 Mo</div>
+              </div>
+              <div class="ram-leg-item">
+                <div class="ram-leg-title">Marge Max (Xmx)</div>
+                <div class="ram-leg-val" id="leg-unalloc">0 Mo</div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="card">
           <div class="card-head">
             <div>
               <div class="card-title">Charge par Monde (Chunks chargés)</div>
-              <div class="card-sub">Comparaison de l'empreinte chunks entre chaque dimension</div>
+              <div class="card-sub">Comparaison des chunks chargés entre mondes</div>
             </div>
           </div>
-          <div class="chart-wrap" style="height:175px;"><svg id="svg-worlds-bars" class="graph" viewBox="0 0 500 155" preserveAspectRatio="none"></svg></div>
+          <div class="chart-wrap"><svg id="svg-worlds-bars" class="graph" viewBox="0 0 500 150" preserveAspectRatio="none"></svg></div>
         </div>
       </div>
 
@@ -579,7 +644,7 @@
         <div class="card-head">
           <div>
             <div class="card-title">Mondes chargés</div>
-            <div class="card-sub">Détail complet de chaque monde (joueurs, chunks, entités, créatures, difficulté)</div>
+            <div class="card-sub">Détail complet de chaque monde</div>
           </div>
         </div>
         <div style="overflow-x:auto;">
@@ -621,7 +686,7 @@
         <div class="card-head">
           <div>
             <div class="card-title">Connexion Relais WebSocket</div>
-            <div class="card-sub">Sauvegardée automatiquement dans votre navigateur (localStorage)</div>
+            <div class="card-sub">Sauvegardée automatiquement dans votre navigateur</div>
           </div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -640,6 +705,7 @@ interval-seconds: 5</pre>
     const DEFAULT_WSS = 'wss://minework.onrender.com';
     const KEY_WSS = 'minework_wss_url';
     const KEY_HIST = 'minework_retention_hist_v2';
+    const KEY_THEME = 'minework_theme';
 
     let ws = null;
     let reconnectTimer = null;
@@ -651,6 +717,19 @@ interval-seconds: 5</pre>
     const tpsSeries = [];
     const ramSeries = [];
     const MAX_PTS = 35;
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(KEY_THEME, theme);
+      document.getElementById('theme-toggle').textContent = theme === 'light' ? 'Mode Sombre' : 'Mode Clair';
+    }
+
+    const savedTheme = localStorage.getItem(KEY_THEME) || 'dark';
+    applyTheme(savedTheme);
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -716,10 +795,8 @@ interval-seconds: 5</pre>
             <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
           </linearGradient>
         </defs>
-        <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>
-        <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="rgba(148,163,184,0.08)" stroke-width="1" stroke-dasharray="4 4"/>
         <path d="M ${coords.join(' L ')} L ${lastX},${h - pad} L ${firstX},${h - pad} Z" fill="url(#${gradId})"/>
-        <path d="M ${coords.join(' L ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M ${coords.join(' L ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>
       `;
     }
 
@@ -738,7 +815,7 @@ interval-seconds: 5</pre>
       const barW = Math.min(68, colW * 0.45);
       const palette = ['#f59e0b', '#38bdf8', '#10b981', '#a855f7'];
 
-      const bars = items.map((it, idx) => {
+      svg.innerHTML = items.map((it, idx) => {
         const v = vals[idx];
         const bh = Math.max(4, (v / maxVal) * usableH);
         const x = idx * colW + (colW - barW) / 2;
@@ -746,40 +823,11 @@ interval-seconds: 5</pre>
         const col = palette[idx % palette.length];
         const suffix = metric === 'retentionPct' ? '%' : '';
         return `
-          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="${col}" opacity="0.9"/>
-          ${showLabels ? `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" fill="#f8fafc" font-size="11" font-family="JetBrains Mono, monospace" text-anchor="middle">${fmt(v)}${suffix}</text>` : ''}
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="${col}"/>
+          ${showLabels ? `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" fill="currentColor" font-size="11" font-family="JetBrains Mono, monospace" text-anchor="middle">${fmt(v)}${suffix}</text>` : ''}
           <text x="${(x + barW / 2).toFixed(1)}" y="${(h - 8).toFixed(1)}" fill="#8b9bb4" font-size="11" font-family="Inter, sans-serif" text-anchor="middle">${esc(it.label)}</text>
         `;
       }).join('');
-
-      svg.innerHTML = `
-        <line x1="12" y1="${h - padBottom}" x2="${w - 12}" y2="${h - padBottom}" stroke="rgba(148,163,184,0.2)" stroke-width="1"/>
-        ${bars}
-      `;
-    }
-
-    function drawRamBreakdown(used, total, max) {
-      const svg = document.getElementById('svg-ram-breakdown');
-      if (!svg) return;
-      const m = Math.max(1, max);
-      const freeInTotal = Math.max(0, total - used);
-      const unalloc = Math.max(0, max - total);
-      const w = 476, h = 135, x0 = 12, barH = 30, yBar = 24;
-
-      const wUsed = (used / m) * w;
-      const wFree = (freeInTotal / m) * w;
-      const wUnalloc = Math.max(0, w - wUsed - wFree);
-
-      svg.innerHTML = `
-        <rect x="${x0}" y="${yBar}" width="${w}" height="${barH}" rx="7" fill="rgba(148,163,184,0.12)"/>
-        <rect x="${x0}" y="${yBar}" width="${wUsed.toFixed(1)}" height="${barH}" rx="7" fill="#38bdf8"/>
-        <rect x="${(x0 + wUsed).toFixed(1)}" y="${yBar}" width="${wFree.toFixed(1)}" height="${barH}" fill="#10b981"/>
-        <rect x="${(x0 + wUsed + wFree).toFixed(1)}" y="${yBar}" width="${wUnalloc.toFixed(1)}" height="${barH}" fill="rgba(148,163,184,0.08)"/>
-        <text x="${x0}" y="82" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono, monospace">Utilisée : ${used} Mo</text>
-        <text x="${x0 + 165}" y="82" fill="#34d399" font-size="11" font-family="JetBrains Mono, monospace">Libre Heap : ${freeInTotal} Mo</text>
-        <text x="${x0 + 330}" y="82" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">Marge Max : ${unalloc} Mo</text>
-        <text x="${x0}" y="114" fill="#8b9bb4" font-size="11" font-family="Inter, sans-serif">Capacité maximale allouée à la JVM : ${max} Mo</text>
-      `;
     }
 
     function drawWorldsBars(worlds) {
@@ -787,17 +835,17 @@ interval-seconds: 5</pre>
       if (!svg) return;
       const list = Array.isArray(worlds) && worlds.length ? worlds : [{ name: 'world', chunks: 0 }];
       const maxC = Math.max(1, ...list.map((w) => Number(w.chunks ?? 0)));
-      const w = 476, h = 135, x0 = 12, labelW = 95, barMax = w - labelW - 65;
-      const rowH = Math.min(28, Math.floor((h - 16) / list.length));
+      const w = 476, x0 = 12, labelW = 105, barMax = w - labelW - 70;
+      const rowH = Math.min(28, Math.floor(132 / Math.max(1, list.length)));
 
       svg.innerHTML = list.slice(0, 4).map((world, idx) => {
         const c = Number(world.chunks ?? 0);
         const bw = Math.max(4, (c / maxC) * barMax);
         const y = 12 + idx * rowH;
         return `
-          <text x="${x0}" y="${y + 13}" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, monospace">${esc(world.name)}</text>
+          <text x="${x0}" y="${y + 13}" fill="#8b9bb4" font-size="11" font-family="JetBrains Mono, monospace">${esc(world.name)}</text>
           <rect x="${x0 + labelW}" y="${y + 2}" width="${bw.toFixed(1)}" height="${Math.max(10, rowH - 8)}" rx="4" fill="#f59e0b"/>
-          <text x="${x0 + labelW + bw + 8}" y="${y + 13}" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">${fmt(c)} ch</text>
+          <text x="${x0 + labelW + bw + 8}" y="${y + 13}" fill="#8b9bb4" font-size="11" font-family="JetBrains Mono, monospace">${fmt(c)} ch</text>
         `;
       }).join('');
     }
@@ -957,7 +1005,10 @@ interval-seconds: 5</pre>
       const used = Number(data.ramUsedMb ?? 0);
       const total = Number(data.ramTotalMb ?? used);
       const max = Math.max(1, Number(data.ramMaxMb ?? 1));
+      const freeInHeap = Math.max(0, total - used);
+      const unalloc = Math.max(0, max - total);
       const usedPct = Math.min(100, Math.round((used / max) * 100));
+      const freePct = Math.min(100 - usedPct, Math.round((freeInHeap / max) * 100));
       const totalPct = Math.min(100, Math.round((total / max) * 100));
 
       document.getElementById('kpi-ram').textContent = `${used} Mo`;
@@ -998,6 +1049,12 @@ interval-seconds: 5</pre>
       document.getElementById('m-entities').textContent = `${fmt(entities)} entités`;
       document.getElementById('m-living').textContent = `${fmt(living)} créatures`;
 
+      document.getElementById('ram-seg-used').style.width = `${usedPct}%`;
+      document.getElementById('ram-seg-free').style.width = `${freePct}%`;
+      document.getElementById('leg-used').textContent = `${used} Mo`;
+      document.getElementById('leg-free').textContent = `${freeInHeap} Mo`;
+      document.getElementById('leg-unalloc').textContent = `${unalloc} Mo`;
+
       // Graphs
       tpsSeries.push(tps);
       if (tpsSeries.length > MAX_PTS) tpsSeries.shift();
@@ -1011,10 +1068,8 @@ interval-seconds: 5</pre>
 
       drawRetentionChart('svg-retention-bars', ret, 'retentionPct', false);
       drawRetentionChart('svg-ret-detail', ret, activeRetMetric, true);
-      drawRamBreakdown(used, total, max);
       drawWorldsBars(data.worlds);
 
-      // Retention table
       document.getElementById('retention-tbody').innerHTML = ['1h', '24h', '7d', '30d'].map((k) => {
         const r = ret[k];
         if (!r) return '';
@@ -1031,7 +1086,6 @@ interval-seconds: 5</pre>
         `;
       }).join('');
 
-      // Worlds table
       const worlds = Array.isArray(data.worlds) ? data.worlds : [];
       document.getElementById('worlds-tbody').innerHTML = worlds.length ? worlds.map((w) => `
         <tr>
@@ -1065,20 +1119,20 @@ interval-seconds: 5</pre>
           version: '26.1.2-R0.1-SNAPSHOT',
           tps: 19.96,
           mspt: 10.8,
-          ramUsedMb: 1280 + (t % 60),
-          ramTotalMb: 2048,
-          ramMaxMb: 2048,
-          processors: 4,
+          ramUsedMb: 748,
+          ramTotalMb: 1236,
+          ramMaxMb: 6132,
+          processors: 2,
           onlinePlayers: 1,
           maxPlayers: 50,
-          entities: 148,
-          livingEntities: 52,
-          chunks: 390,
+          entities: 92,
+          livingEntities: 91,
+          chunks: 625,
           totalBlocksBroken: 5420 + t,
           uptimeSeconds: t,
           worlds: [
-            { name: 'world', environment: 'NORMAL', players: 1, chunks: 220, entities: 98, livingEntities: 34, difficulty: 'HARD' },
-            { name: 'factions1', environment: 'NORMAL', players: 0, chunks: 170, entities: 50, livingEntities: 18, difficulty: 'HARD' }
+            { name: 'world', environment: 'NORMAL', players: 1, chunks: 625, entities: 92, livingEntities: 91, difficulty: 'EASY' },
+            { name: 'factions1', environment: 'NORMAL', players: 0, chunks: 0, entities: 0, livingEntities: 0, difficulty: 'EASY' }
           ],
           players: [{
             name: 'SteveQuest', uuid: '00000000-0000-0000-0000-000000000001',
