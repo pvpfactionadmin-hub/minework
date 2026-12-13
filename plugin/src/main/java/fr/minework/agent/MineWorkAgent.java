@@ -5,6 +5,7 @@ import org.bukkit.Material;
 import org.bukkit.Statistic;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -138,9 +139,9 @@ public class MineWorkAgent extends JavaPlugin {
                 int z = p.getLocation().getBlockZ();
 
                 double health = p.getHealth();
-                double maxHealth = p.getAttribute(Attribute.MAX_HEALTH) != null
-                        ? p.getAttribute(Attribute.MAX_HEALTH).getValue()
-                        : 20.0;
+                AttributeInstance maxHealthAttr = p.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+                double maxHealth = maxHealthAttr != null ? maxHealthAttr.getValue() : 20.0;
+
                 int food = p.getFoodLevel();
                 float saturation = p.getSaturation();
                 int xpLevel = p.getLevel();
