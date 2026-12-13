@@ -1,63 +1,76 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MineWork — Supervision Serveur & Machine</title>
+  <title>MineWork — Supervision & Statistiques</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root[data-theme="dark"] {
-      --bg: #080b10;
-      --sidebar-bg: #0a0e16;
-      --panel: #0e141f;
-      --panel-2: #131c2b;
-      --panel-dark: #070a0f;
-      --border: rgba(148, 163, 184, 0.15);
-      --border-hi: rgba(245, 158, 11, 0.5);
+      --bg: #070a0f;
+      --sidebar: #0b0f17;
+      --panel: #0f1520;
+      --panel-2: #141c2b;
+      --panel-sub: #0a0e15;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-hi: rgba(245, 158, 11, 0.55);
+      --grid: rgba(148, 163, 184, 0.09);
       --text: #f8fafc;
-      --muted: #8b9bb4;
+      --muted: #94a3b8;
       --sub: #64748b;
       --accent: #f59e0b;
-      --accent-2: #38bdf8;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
       --good: #10b981;
+      --good-soft: rgba(16, 185, 129, 0.15);
       --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
       --bad: #ef4444;
+      --bad-soft: rgba(239, 68, 68, 0.15);
+      --violet: #a855f7;
     }
 
     :root[data-theme="light"] {
-      --bg: #f1f5f9;
-      --sidebar-bg: #ffffff;
+      --bg: #eef2f6;
+      --sidebar: #ffffff;
       --panel: #ffffff;
       --panel-2: #f8fafc;
-      --panel-dark: #e2e8f0;
-      --border: rgba(15, 23, 42, 0.12);
+      --panel-sub: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.11);
       --border-hi: rgba(217, 119, 6, 0.55);
+      --grid: rgba(15, 23, 42, 0.08);
       --text: #0f172a;
       --muted: #475569;
       --sub: #64748b;
       --accent: #d97706;
-      --accent-2: #0284c7;
+      --accent-soft: rgba(217, 119, 6, 0.12);
+      --sky: #0284c7;
+      --sky-soft: rgba(2, 132, 199, 0.12);
       --good: #059669;
+      --good-soft: rgba(5, 150, 105, 0.13);
       --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
       --bad: #dc2626;
+      --bad-soft: rgba(220, 38, 38, 0.13);
+      --violet: #7e22ce;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
       display: flex;
-      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     aside {
-      width: 255px;
-      background: var(--sidebar-bg);
+      width: 252px;
+      background: var(--sidebar);
       border-right: 1px solid var(--border);
       padding: 20px 14px;
       display: flex;
@@ -72,30 +85,30 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       padding: 6px 8px 18px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 14px;
     }
 
     .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
       display: grid;
       place-items: center;
       font-weight: 800;
       color: #090c10;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
 
-    .brand-title { font-weight: 800; font-size: 1.12rem; }
+    .brand-title { font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; }
     .brand-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
 
-    .nav-group { display: flex; flex-direction: column; gap: 4px; }
+    .nav-group { display: flex; flex-direction: column; gap: 3px; }
     .nav-label {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--sub);
@@ -111,18 +124,18 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.14s;
       text-align: left;
     }
 
-    .nav-btn:hover { background: var(--panel-2); color: var(--text); }
+    .nav-btn:hover { background: var(--panel-sub); color: var(--text); }
     .nav-btn.active {
-      background: rgba(245, 158, 11, 0.14);
+      background: var(--accent-soft);
       border-color: var(--border-hi);
       color: var(--text);
     }
@@ -132,19 +145,20 @@
       font-size: 0.72rem;
       padding: 2px 7px;
       border-radius: 999px;
-      background: var(--panel-dark);
+      background: var(--panel-sub);
+      border: 1px solid var(--border);
       color: var(--text);
     }
 
     .sidebar-footer {
-      background: var(--panel-2);
+      background: var(--panel-sub);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
       font-size: 0.78rem;
     }
 
-    .status-row { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 4px; }
+    .status-row { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 3px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
     .dot.live { background: var(--good); box-shadow: 0 0 8px var(--good); }
 
@@ -165,34 +179,22 @@
     .chip {
       display: inline-flex;
       align-items: center;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       font-family: 'JetBrains Mono', monospace;
       padding: 3px 9px;
       border-radius: 6px;
-      background: var(--panel-2);
+      background: var(--panel);
       border: 1px solid var(--border);
       color: var(--muted);
     }
-    .chip.amber { color: var(--accent); border-color: rgba(245, 158, 11, 0.35); background: rgba(245, 158, 11, 0.1); }
-    .chip.sky { color: var(--accent-2); border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.1); }
+    .chip.amber { color: var(--accent); border-color: rgba(217, 119, 6, 0.35); background: var(--accent-soft); }
+    .chip.sky { color: var(--sky); border-color: rgba(2, 132, 199, 0.35); background: var(--sky-soft); }
 
-    h1 { font-size: 1.62rem; font-weight: 800; letter-spacing: -0.02em; }
+    h1 { font-size: 1.58rem; font-weight: 800; letter-spacing: -0.02em; }
 
-    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 8px 13px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    .theme-btn {
+    .header-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .pill, .theme-btn {
       display: inline-flex;
       align-items: center;
       gap: 7px;
@@ -201,15 +203,16 @@
       color: var(--text);
       padding: 8px 13px;
       border-radius: 8px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 700;
-      cursor: pointer;
     }
+    .theme-btn { cursor: pointer; }
     .theme-btn:hover { border-color: var(--border-hi); }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; margin-bottom: 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
 
     .card {
       background: var(--panel);
@@ -219,24 +222,85 @@
       margin-bottom: 16px;
     }
 
-    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-    .card-title { font-size: 0.98rem; font-weight: 700; }
-    .card-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 0.96rem; font-weight: 700; }
+    .card-sub { font-size: 0.79rem; color: var(--muted); margin-top: 2px; }
 
-    .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
-    .kpi-val { font-size: 1.62rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
-    .kpi-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.78rem; color: var(--muted); }
+    .kpi-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+    .kpi-val { font-size: 1.58rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+    .kpi-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.77rem; color: var(--muted); }
 
-    .bar { width: 100%; height: 6px; background: var(--panel-dark); border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; background: var(--accent); }
+    .bar { width: 100%; height: 6px; background: var(--panel-sub); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; background: var(--accent); }
     .bar-fill.good { background: var(--good); }
-    .bar-fill.sky { background: var(--accent-2); }
+    .bar-fill.sky { background: var(--sky); }
     .bar-fill.hp { background: var(--bad); }
     .bar-fill.food { background: var(--warn); }
 
-    /* RAM stack propre en HTML/CSS */
+    /* Graphiques propres */
+    .plot-box {
+      position: relative;
+      background: var(--panel-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px 8px;
+      height: 195px;
+    }
+    svg.chart-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+    .chart-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      background: var(--panel);
+      border: 1px solid var(--border-hi);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      display: none;
+    }
+
+    /* Barres de rétention clean */
+    .ret-bars-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--panel-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .ret-row { display: flex; flex-direction: column; gap: 5px; }
+    .ret-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .ret-track {
+      width: 100%;
+      height: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ret-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    /* RAM stack */
     .ram-stack-box {
-      background: var(--panel-dark);
+      background: var(--panel-sub);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 16px;
@@ -244,53 +308,29 @@
       flex-direction: column;
       gap: 14px;
     }
-
     .ram-stacked-bar {
       width: 100%;
-      height: 26px;
-      border-radius: 8px;
-      background: rgba(148, 163, 184, 0.14);
+      height: 24px;
+      border-radius: 7px;
+      background: var(--panel);
+      border: 1px solid var(--border);
       overflow: hidden;
       display: flex;
     }
-
-    .ram-seg-used { background: var(--accent-2); height: 100%; transition: width 0.35s ease; }
+    .ram-seg-used { background: var(--sky); height: 100%; transition: width 0.35s ease; }
     .ram-seg-free { background: var(--good); height: 100%; transition: width 0.35s ease; }
-
-    .ram-legend {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      font-size: 0.78rem;
-    }
-
-    .ram-leg-item {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-
+    .ram-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .ram-leg-item { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
     .ram-leg-title { color: var(--muted); font-size: 0.72rem; font-weight: 600; }
-    .ram-leg-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; margin-top: 2px; font-size: 0.86rem; }
+    .ram-leg-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; margin-top: 3px; font-size: 0.88rem; }
 
-    .chart-wrap {
-      background: var(--panel-dark);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      height: 170px;
-    }
-
-    svg.graph { width: 100%; height: 100%; display: block; }
-
-    .seg-group { display: inline-flex; background: var(--panel-dark); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 2px; }
+    .seg-group { display: inline-flex; background: var(--panel-sub); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 2px; }
     .seg-btn {
       background: transparent;
       border: none;
       color: var(--muted);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       padding: 5px 10px;
       border-radius: 6px;
@@ -302,17 +342,18 @@
       display: inline-block;
       padding: 2px 8px;
       border-radius: 6px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       font-weight: 700;
       font-family: 'JetBrains Mono', monospace;
-      background: var(--panel-dark);
+      background: var(--panel-sub);
+      border: 1px solid var(--border);
       color: var(--text);
     }
-    .tag.good { background: rgba(16, 185, 129, 0.16); color: var(--good); }
-    .tag.warn { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
-    .tag.bad { background: rgba(239, 68, 68, 0.16); color: var(--bad); }
-    .tag.sky { background: rgba(56, 189, 248, 0.16); color: var(--accent-2); }
-    .tag.op { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
+    .tag.good { background: var(--good-soft); border-color: transparent; color: var(--good); }
+    .tag.warn { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
+    .tag.bad { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
+    .tag.sky { background: var(--sky-soft); border-color: transparent; color: var(--sky); }
+    .tag.op { background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.35); color: var(--violet); }
 
     .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(370px, 1fr)); gap: 16px; }
     .p-card {
@@ -324,30 +365,29 @@
       flex-direction: column;
       gap: 11px;
     }
+    .p-card:hover { border-color: var(--border-hi); }
     .p-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .p-id { display: flex; align-items: center; gap: 11px; }
-    .p-ava { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-dark); }
+    .p-ava { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-sub); }
     .p-name { font-weight: 800; font-size: 1.02rem; }
     .p-uuid { font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; color: var(--muted); }
     .p-badges { display: flex; flex-wrap: wrap; gap: 5px; }
-
     .p-vitals {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      background: var(--panel-dark);
+      background: var(--panel-sub);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 9px 10px;
     }
     .v-lbl { display: flex; justify-content: space-between; font-size: 0.73rem; color: var(--muted); font-weight: 600; }
-
     .p-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
     .s-box {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--panel-dark);
+      background: var(--panel-sub);
       border: 1px solid var(--border);
       border-radius: 7px;
       padding: 6px 9px;
@@ -357,29 +397,29 @@
     .s-box span:last-child { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th { text-align: left; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { text-align: left; color: var(--muted); font-size: 0.71rem; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--border); }
     td { padding: 11px 12px; border-bottom: 1px solid var(--border); }
 
     .view { display: none; }
     .view.active { display: block; }
 
-    input[type="text"] {
-      background: var(--panel-dark);
+    input[type="text"], select {
+      background: var(--panel-sub);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 9px 12px;
       border-radius: 8px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       outline: none;
     }
 
-    .btn { border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+    .btn { border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; font-size: 0.83rem; cursor: pointer; }
     .btn-amber { background: var(--accent); color: #090c10; }
     .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
 
     pre.cfg {
-      background: var(--panel-dark);
+      background: var(--panel-sub);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px;
@@ -390,7 +430,7 @@
     }
 
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .muted { color: var(--muted); font-size: 0.84rem; }
+    .muted { color: var(--muted); font-size: 0.83rem; }
 
     @media (max-width: 900px) {
       body { flex-direction: column; }
@@ -401,19 +441,22 @@
   </style>
 </head>
 <body>
+  <div id="chart-tooltip" class="chart-tooltip"></div>
+
   <aside>
     <div>
       <div class="brand">
         <div class="brand-logo">MW</div>
         <div>
           <div class="brand-title">MINEWORK</div>
-          <div class="brand-sub">Panel Serveur & Machine</div>
+          <div class="brand-sub">Supervision Compétitive</div>
         </div>
       </div>
 
       <div class="nav-group">
         <div class="nav-label">Supervision</div>
         <button class="nav-btn active" data-view="overview">Vue d'ensemble</button>
+        <button class="nav-btn" data-view="stats">Statistiques</button>
         <button class="nav-btn" data-view="retention">Rétention & Graphiques</button>
         <button class="nav-btn" data-view="machine">Machine, RAM & Mondes</button>
         <button class="nav-btn" data-view="players">
@@ -447,7 +490,7 @@
       </div>
 
       <div class="header-right">
-        <button type="button" class="theme-btn" id="theme-toggle">Mode Clair</button>
+        <button type="button" class="theme-btn" id="theme-toggle">Mode Sombre</button>
         <div class="pill">
           <span class="muted">Synchro :</span>
           <span class="mono" id="last-sync">--:--:--</span>
@@ -495,34 +538,115 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <div class="card-title">Courbe TPS (Temps Réel)</div>
-              <div class="card-sub">Cible 20.00 TPS sur le thread principal</div>
+              <div class="card-title">Performance TPS (0 – 20 TPS)</div>
+              <div class="card-sub">Survolez la courbe pour inspecter chaque relevé</div>
             </div>
-            <span class="tag good" id="g-tps-val">20.00</span>
+            <span class="tag good" id="g-tps-val">20.00 TPS</span>
           </div>
-          <div class="chart-wrap"><svg id="svg-tps-live" class="graph" viewBox="0 0 500 150" preserveAspectRatio="none"></svg></div>
+          <div class="plot-box"><svg id="svg-tps-clean" class="chart-svg" viewBox="0 0 520 170"></svg></div>
         </div>
 
         <div class="card">
           <div class="card-head">
             <div>
-              <div class="card-title">Courbe RAM JVM (Mo)</div>
-              <div class="card-sub">Mémoire utilisée en direct</div>
+              <div class="card-title">Empreinte RAM JVM (Mo)</div>
+              <div class="card-sub">Échelle calibrée sur la mémoire utilisée en direct</div>
             </div>
             <span class="tag sky" id="g-ram-val">0 Mo</span>
           </div>
-          <div class="chart-wrap"><svg id="svg-ram-live" class="graph" viewBox="0 0 500 150" preserveAspectRatio="none"></svg></div>
+          <div class="plot-box"><svg id="svg-ram-clean" class="chart-svg" viewBox="0 0 520 170"></svg></div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">Rétention — Aperçu 1h / 24h / 7j / 30j</div>
-            <div class="card-sub">Taux de présence sur chaque fenêtre</div>
+            <div class="card-title">Rétention Serveur — 1h / 24h / 7j / 30j</div>
+            <div class="card-sub">Taux de présence mesuré sur chaque fenêtre temporelle</div>
           </div>
         </div>
-        <div class="chart-wrap" style="height:185px;"><svg id="svg-retention-bars" class="graph" viewBox="0 0 600 165" preserveAspectRatio="none"></svg></div>
+        <div class="ret-bars-list" id="overview-ret-bars"></div>
+      </div>
+    </section>
+
+    <!-- PAGE STATISTIQUES -->
+    <section id="view-stats" class="view">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">KILLS PVP (CUMULÉ)</div>
+          <div class="kpi-val" id="st-pvp-kills">0</div>
+          <div class="kpi-foot"><span id="st-deaths">Morts : 0</span><span class="tag good" id="st-kdr">KDR 0.00</span></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">KILLS MOBS / SAUTS</div>
+          <div class="kpi-val" id="st-mob-kills">0</div>
+          <div class="kpi-foot"><span id="st-jumps">Sauts : 0</span><span class="tag sky">PVE</span></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">DISTANCE PARCOURUE</div>
+          <div class="kpi-val" id="st-walk-km">0.00 km</div>
+          <div class="kpi-foot"><span id="st-playtime">Temps jeu : 0 min</span><span class="tag">MOUVEMENT</span></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">DÉGÂTS INFLIGÉS / SUBIS</div>
+          <div class="kpi-val" id="st-dmg-dealt">0</div>
+          <div class="kpi-foot"><span id="st-dmg-taken">Subis : 0</span><span class="tag warn">COMBAT</span></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Répartition des Blocs Cassés par Joueur</div>
+              <div class="card-sub">Comparatif direct des joueurs connectés</div>
+            </div>
+          </div>
+          <div class="plot-box"><svg id="svg-stats-blocks" class="chart-svg" viewBox="0 0 520 170"></svg></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Latence (Ping) par Joueur</div>
+              <div class="card-sub">Plus la barre est courte, meilleure est la connexion</div>
+            </div>
+          </div>
+          <div class="plot-box"><svg id="svg-stats-ping" class="chart-svg" viewBox="0 0 520 170"></svg></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Classement & Statistiques Détaillées</div>
+            <div class="card-sub">Tri instantané par statistique clé</div>
+          </div>
+          <select id="stats-sort">
+            <option value="blocksBroken">Tri : Blocs cassés</option>
+            <option value="playerKills">Tri : Kills PvP</option>
+            <option value="playtimeMinutes">Tri : Temps de jeu</option>
+            <option value="walkKm">Tri : Distance (km)</option>
+            <option value="ping">Tri : Ping (ms)</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Joueur</th>
+                <th>Blocs cassés</th>
+                <th>Kills / Morts</th>
+                <th>KDR</th>
+                <th>Mobs</th>
+                <th>Distance</th>
+                <th>Temps jeu</th>
+                <th>Ping</th>
+              </tr>
+            </thead>
+            <tbody id="stats-leaderboard-body"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -531,8 +655,8 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">Graphiques de Rétention & Activité</div>
-            <div class="card-sub">Compare 1h, 24h, 7 jours et 30 jours</div>
+            <div class="card-title">Analyse Rétention & Activité (1h / 24h / 7j / 30j)</div>
+            <div class="card-sub">Basculez entre rétention, moyenne joueurs, pic ou blocs cassés</div>
           </div>
           <div class="seg-group" id="ret-metric-switch">
             <button class="seg-btn active" data-metric="retentionPct">Rétention %</button>
@@ -541,14 +665,14 @@
             <button class="seg-btn" data-metric="blocksBrokenDelta">Blocs Cassés</button>
           </div>
         </div>
-        <div class="chart-wrap" style="height:220px;"><svg id="svg-ret-detail" class="graph" viewBox="0 0 700 200" preserveAspectRatio="none"></svg></div>
+        <div class="ret-bars-list" id="retention-detail-bars"></div>
       </div>
 
       <div class="card">
         <div class="card-head">
           <div>
-            <div class="card-title">Tableau détaillé par période</div>
-            <div class="card-sub">Données consolidées sur 1h, 24h, 7j et 30j</div>
+            <div class="card-title">Synthèse par fenêtre temporelle</div>
+            <div class="card-sub">Indicateurs clés sur 1h, 24h, 7j et 30j</div>
           </div>
         </div>
         <div style="overflow-x:auto;">
@@ -559,7 +683,7 @@
                 <th>Rétention</th>
                 <th>Moy. joueurs</th>
                 <th>Pic joueurs</th>
-                <th>Joueurs uniques</th>
+                <th>Pseudos uniques</th>
                 <th>TPS moyen</th>
                 <th>Blocs cassés</th>
               </tr>
@@ -603,8 +727,8 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <div class="card-title">Répartition RAM (Utilisée / Libre / Marge Max)</div>
-              <div class="card-sub">Visualisation nette de l'empreinte mémoire</div>
+              <div class="card-title">Répartition Mémoire JVM</div>
+              <div class="card-sub">Utilisée, disponible dans le heap, et marge jusqu'à Xmx</div>
             </div>
           </div>
           <div class="ram-stack-box">
@@ -632,11 +756,11 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <div class="card-title">Charge par Monde (Chunks chargés)</div>
-              <div class="card-sub">Comparaison des chunks chargés entre mondes</div>
+              <div class="card-title">Chunks Chargés par Monde</div>
+              <div class="card-sub">Comparaison propre entre les mondes actifs</div>
             </div>
           </div>
-          <div class="chart-wrap"><svg id="svg-worlds-bars" class="graph" viewBox="0 0 500 150" preserveAspectRatio="none"></svg></div>
+          <div class="ret-bars-list" id="worlds-bars-box"></div>
         </div>
       </div>
 
@@ -644,7 +768,7 @@
         <div class="card-head">
           <div>
             <div class="card-title">Mondes chargés</div>
-            <div class="card-sub">Détail complet de chaque monde</div>
+            <div class="card-sub">Détail complet par monde</div>
           </div>
         </div>
         <div style="overflow-x:auto;">
@@ -714,18 +838,19 @@ interval-seconds: 5</pre>
     let lastRetention = null;
     let activeRetMetric = 'retentionPct';
 
-    const tpsSeries = [];
-    const ramSeries = [];
-    const MAX_PTS = 35;
+    const tpsPoints = [];
+    const ramPoints = [];
+    const MAX_PTS = 30;
+    const tooltip = document.getElementById('chart-tooltip');
 
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem(KEY_THEME, theme);
       document.getElementById('theme-toggle').textContent = theme === 'light' ? 'Mode Sombre' : 'Mode Clair';
+      if (lastPayload) renderAll(lastPayload, lastRetention);
     }
 
-    const savedTheme = localStorage.getItem(KEY_THEME) || 'dark';
-    applyTheme(savedTheme);
+    applyTheme(localStorage.getItem(KEY_THEME) || 'light');
     document.getElementById('theme-toggle').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme');
       applyTheme(cur === 'dark' ? 'light' : 'dark');
@@ -745,7 +870,7 @@ interval-seconds: 5</pre>
         document.querySelectorAll('#ret-metric-switch .seg-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         activeRetMetric = btn.dataset.metric;
-        if (lastRetention) drawRetentionChart('svg-ret-detail', lastRetention, activeRetMetric, true);
+        if (lastRetention) renderRetentionBars('retention-detail-bars', lastRetention, activeRetMetric);
       });
     });
 
@@ -775,77 +900,159 @@ interval-seconds: 5</pre>
       document.getElementById('top-status').textContent = label;
     }
 
-    function drawLineGraph(svgId, vals, minV, maxV, color, gradId) {
-      const svg = document.getElementById(svgId);
-      if (!svg || !vals.length) return;
-      const w = 500, h = 150, pad = 12;
-      const span = Math.max(0.01, maxV - minV);
-      const coords = vals.map((v, i) => {
-        const x = vals.length === 1 ? w / 2 : (i / (MAX_PTS - 1)) * (w - pad * 2) + pad;
-        const norm = Math.max(0, Math.min(1, (v - minV) / span));
-        const y = h - pad - norm * (h - pad * 2);
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
+    function attachTooltips(svg) {
+      svg.querySelectorAll('[data-tip]').forEach((el) => {
+        el.style.cursor = 'crosshair';
+        el.addEventListener('mousemove', (e) => {
+          tooltip.style.display = 'block';
+          tooltip.textContent = el.getAttribute('data-tip');
+          tooltip.style.left = `${e.clientX + 12}px`;
+          tooltip.style.top = `${e.clientY - 28}px`;
+        });
+        el.addEventListener('mouseleave', () => {
+          tooltip.style.display = 'none';
+        });
       });
-      const firstX = coords[0].split(',')[0];
-      const lastX = coords[coords.length - 1].split(',')[0];
-      svg.innerHTML = `
-        <defs>
-          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${color}" stop-opacity="0.32"/>
-            <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
-          </linearGradient>
-        </defs>
-        <path d="M ${coords.join(' L ')} L ${lastX},${h - pad} L ${firstX},${h - pad} Z" fill="url(#${gradId})"/>
-        <path d="M ${coords.join(' L ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>
-      `;
     }
 
-    function drawRetentionChart(svgId, ret, metric, showLabels) {
+    function drawCleanLine(svgId, series, minV, maxV, strokeHex, unit) {
       const svg = document.getElementById(svgId);
-      if (!svg || !ret) return;
-      const keys = ['1h', '24h', '7d', '30d'];
-      const items = keys.map((k) => ret[k] || { label: k, retentionPct: 0, avgPlayers: 0, peakPlayers: 0, blocksBrokenDelta: 0 });
-      const vals = items.map((it) => Number(it[metric] ?? 0));
-      const maxVal = Math.max(1, ...vals);
-      const w = Number(svg.getAttribute('viewBox').split(' ')[2]) || 600;
-      const h = Number(svg.getAttribute('viewBox').split(' ')[3]) || 165;
-      const padBottom = 26, padTop = 20;
-      const usableH = h - padTop - padBottom;
-      const colW = w / items.length;
-      const barW = Math.min(68, colW * 0.45);
-      const palette = ['#f59e0b', '#38bdf8', '#10b981', '#a855f7'];
+      if (!svg || !series.length) return;
 
-      svg.innerHTML = items.map((it, idx) => {
-        const v = vals[idx];
-        const bh = Math.max(4, (v / maxVal) * usableH);
-        const x = idx * colW + (colW - barW) / 2;
-        const y = padTop + (usableH - bh);
-        const col = palette[idx % palette.length];
+      const W = 520, H = 170;
+      const left = 42, right = W - 14, top = 14, bottom = H - 24;
+      const plotW = right - left;
+      const plotH = bottom - top;
+      const span = Math.max(0.01, maxV - minV);
+
+      const gridLines = [0, 0.5, 1].map((t) => {
+        const y = bottom - t * plotH;
+        const val = (minV + t * span).toFixed(unit === ' TPS' ? 1 : 0);
+        return `
+          <line x1="${left}" y1="${y.toFixed(1)}" x2="${right}" y2="${y.toFixed(1)}" stroke="var(--grid)" stroke-width="1"/>
+          <text x="${left - 7}" y="${(y + 4).toFixed(1)}" fill="var(--sub)" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">${val}</text>
+        `;
+      }).join('');
+
+      const pts = series.map((item, idx) => {
+        const x = series.length === 1
+          ? left + plotW / 2
+          : left + (idx / (series.length - 1)) * plotW;
+        const norm = Math.max(0, Math.min(1, (item.val - minV) / span));
+        const y = bottom - norm * plotH;
+        return { x, y, val: item.val, time: item.time };
+      });
+
+      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${bottom} L ${pts[0].x.toFixed(1)} ${bottom} Z`;
+
+      const dots = pts.map((p) => {
+        const tip = `${p.val.toFixed(unit === ' TPS' ? 2 : 0)}${unit} • ${p.time}`;
+        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="${strokeHex}" data-tip="${esc(tip)}"/>`;
+      }).join('');
+
+      const firstLbl = pts[0].time;
+      const lastLbl = pts[pts.length - 1].time;
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="fill-${svgId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${strokeHex}" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="${strokeHex}" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        <path d="${areaPath}" fill="url(#fill-${svgId})"/>
+        <path d="${linePath}" fill="none" stroke="${strokeHex}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        ${dots}
+        <text x="${left}" y="${H - 5}" fill="var(--sub)" font-size="10" font-family="JetBrains Mono, monospace">${esc(firstLbl)}</text>
+        <text x="${right}" y="${H - 5}" fill="var(--sub)" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">${esc(lastLbl)}</text>
+      `;
+      attachTooltips(svg);
+    }
+
+    function drawPlayerBars(svgId, players, field, colorHex, suffix) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const list = (players || []).slice(0, 5);
+      if (!list.length) {
+        svg.innerHTML = `<text x="260" y="90" fill="var(--sub)" font-size="12" font-family="Inter, sans-serif" text-anchor="middle">Aucun joueur connecté</text>`;
+        return;
+      }
+
+      const maxVal = Math.max(1, ...list.map((p) => Number(p[field] ?? 0)));
+      const left = 115, right = 455, top = 14, rowH = 28;
+      const barMax = right - left;
+
+      svg.innerHTML = list.map((p, idx) => {
+        const v = Number(p[field] ?? 0);
+        const bw = Math.max(4, (v / maxVal) * barMax);
+        const y = top + idx * rowH;
+        const tip = `${p.name} : ${fmt(v)}${suffix}`;
+        return `
+          <text x="${left - 10}" y="${y + 14}" fill="var(--text)" font-size="11" font-family="JetBrains Mono, monospace" text-anchor="end">${esc(p.name)}</text>
+          <rect x="${left}" y="${y + 3}" width="${barMax}" height="15" rx="4" fill="var(--panel)" stroke="var(--border)"/>
+          <rect x="${left}" y="${y + 3}" width="${bw.toFixed(1)}" height="15" rx="4" fill="${colorHex}" data-tip="${esc(tip)}"/>
+          <text x="${right + 8}" y="${y + 14}" fill="var(--muted)" font-size="11" font-family="JetBrains Mono, monospace">${fmt(v)}${suffix}</text>
+        `;
+      }).join('');
+      attachTooltips(svg);
+    }
+
+    function renderRetentionBars(boxId, ret, metric) {
+      const box = document.getElementById(boxId);
+      if (!box || !ret) return;
+      const order = [
+        { key: '1h', color: 'var(--accent)' },
+        { key: '24h', color: 'var(--sky)' },
+        { key: '7d', color: 'var(--good)' },
+        { key: '30d', color: 'var(--violet)' }
+      ];
+      const maxVal = Math.max(1, ...order.map((o) => Number(ret[o.key]?.[metric] ?? 0)));
+
+      box.innerHTML = order.map((o) => {
+        const r = ret[o.key] || { label: o.key, [metric]: 0 };
+        const val = Number(r[metric] ?? 0);
+        const pct = metric === 'retentionPct'
+          ? Math.max(0, Math.min(100, val))
+          : Math.max(0, Math.min(100, Math.round((val / maxVal) * 100)));
         const suffix = metric === 'retentionPct' ? '%' : '';
         return `
-          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="${col}"/>
-          ${showLabels ? `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 6).toFixed(1)}" fill="currentColor" font-size="11" font-family="JetBrains Mono, monospace" text-anchor="middle">${fmt(v)}${suffix}</text>` : ''}
-          <text x="${(x + barW / 2).toFixed(1)}" y="${(h - 8).toFixed(1)}" fill="#8b9bb4" font-size="11" font-family="Inter, sans-serif" text-anchor="middle">${esc(it.label)}</text>
+          <div class="ret-row">
+            <div class="ret-row-top">
+              <span>${esc(r.label)}</span>
+              <span class="mono">${fmt(val)}${suffix}</span>
+            </div>
+            <div class="ret-track">
+              <div class="ret-fill" style="width:${pct}%;background:${o.color};"></div>
+            </div>
+          </div>
         `;
       }).join('');
     }
 
-    function drawWorldsBars(worlds) {
-      const svg = document.getElementById('svg-worlds-bars');
-      if (!svg) return;
-      const list = Array.isArray(worlds) && worlds.length ? worlds : [{ name: 'world', chunks: 0 }];
+    function renderWorldsBars(worlds) {
+      const box = document.getElementById('worlds-bars-box');
+      if (!box) return;
+      const list = Array.isArray(worlds) ? worlds : [];
+      if (!list.length) {
+        box.innerHTML = '<span class="muted">Aucun monde chargé.</span>';
+        return;
+      }
       const maxC = Math.max(1, ...list.map((w) => Number(w.chunks ?? 0)));
-      const w = 476, x0 = 12, labelW = 105, barMax = w - labelW - 70;
-      const rowH = Math.min(28, Math.floor(132 / Math.max(1, list.length)));
-
-      svg.innerHTML = list.slice(0, 4).map((world, idx) => {
-        const c = Number(world.chunks ?? 0);
-        const bw = Math.max(4, (c / maxC) * barMax);
-        const y = 12 + idx * rowH;
+      box.innerHTML = list.slice(0, 5).map((w) => {
+        const c = Number(w.chunks ?? 0);
+        const pct = Math.max(0, Math.min(100, Math.round((c / maxC) * 100)));
         return `
-          <text x="${x0}" y="${y + 13}" fill="#8b9bb4" font-size="11" font-family="JetBrains Mono, monospace">${esc(world.name)}</text>
-          <rect x="${x0 + labelW}" y="${y + 2}" width="${bw.toFixed(1)}" height="${Math.max(10, rowH - 8)}" rx="4" fill="#f59e0b"/>
-          <text x="${x0 + labelW + bw + 8}" y="${y + 13}" fill="#8b9bb4" font-size="11" font-family="JetBrains Mono, monospace">${fmt(c)} ch</text>
+          <div class="ret-row">
+            <div class="ret-row-top">
+              <span class="mono">${esc(w.name)} <span class="muted">(${fmt(w.entities)} entités)</span></span>
+              <span class="mono">${fmt(c)} chunks</span>
+            </div>
+            <div class="ret-track">
+              <div class="ret-fill" style="width:${pct}%;background:var(--accent);"></div>
+            </div>
+          </div>
         `;
       }).join('');
     }
@@ -904,6 +1111,63 @@ interval-seconds: 5</pre>
         };
       }
       return out;
+    }
+
+    function renderStatsPage(players) {
+      const list = Array.isArray(players) ? players : [];
+      const pvpKills = list.reduce((a, p) => a + Number(p.playerKills ?? 0), 0);
+      const mobKills = list.reduce((a, p) => a + Number(p.mobKills ?? 0), 0);
+      const deaths = list.reduce((a, p) => a + Number(p.deaths ?? 0), 0);
+      const walkKm = list.reduce((a, p) => a + Number(p.walkKm ?? 0), 0);
+      const jumps = list.reduce((a, p) => a + Number(p.jumps ?? 0), 0);
+      const playMin = list.reduce((a, p) => a + Number(p.playtimeMinutes ?? 0), 0);
+      const dmgDealt = list.reduce((a, p) => a + Number(p.damageDealt ?? 0), 0);
+      const dmgTaken = list.reduce((a, p) => a + Number(p.damageTaken ?? 0), 0);
+      const kdr = deaths > 0 ? (pvpKills / deaths).toFixed(2) : pvpKills.toFixed(2);
+
+      document.getElementById('st-pvp-kills').textContent = fmt(pvpKills);
+      document.getElementById('st-deaths').textContent = `Morts : ${fmt(deaths)}`;
+      document.getElementById('st-kdr').textContent = `KDR ${kdr}`;
+      document.getElementById('st-mob-kills').textContent = fmt(mobKills);
+      document.getElementById('st-jumps').textContent = `Sauts : ${fmt(jumps)}`;
+      document.getElementById('st-walk-km').textContent = `${walkKm.toFixed(2)} km`;
+      document.getElementById('st-playtime').textContent = `Temps jeu : ${fmt(playMin)} min`;
+      document.getElementById('st-dmg-dealt').textContent = fmt(dmgDealt);
+      document.getElementById('st-dmg-taken').textContent = `Subis : ${fmt(dmgTaken)}`;
+
+      drawPlayerBars('svg-stats-blocks', list, 'blocksBroken', '#d97706', '');
+      drawPlayerBars('svg-stats-ping', list, 'ping', '#0284c7', ' ms');
+
+      const sortKey = document.getElementById('stats-sort').value;
+      const sorted = [...list].sort((a, b) => {
+        const va = Number(a[sortKey] ?? 0);
+        const vb = Number(b[sortKey] ?? 0);
+        return sortKey === 'ping' ? va - vb : vb - va;
+      });
+
+      const tbody = document.getElementById('stats-leaderboard-body');
+      if (!sorted.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="muted">Aucun joueur connecté.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = sorted.map((p) => {
+        const k = Number(p.playerKills ?? 0);
+        const d = Number(p.deaths ?? 0);
+        const ratio = d > 0 ? (k / d).toFixed(2) : k.toFixed(2);
+        return `
+          <tr>
+            <td><strong>${esc(p.name)}</strong></td>
+            <td class="mono">${fmt(p.blocksBroken)}</td>
+            <td class="mono">${k} / ${d}</td>
+            <td class="mono"><span class="tag good">${ratio}</span></td>
+            <td class="mono">${fmt(p.mobKills)}</td>
+            <td class="mono">${Number(p.walkKm ?? 0).toFixed(2)} km</td>
+            <td class="mono">${fmt(p.playtimeMinutes)} min</td>
+            <td class="mono">${Number(p.ping ?? 0)} ms</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function renderPlayers(players, filter = '') {
@@ -985,10 +1249,11 @@ interval-seconds: 5</pre>
       const ret = retFromServer || localRetention(data);
       lastRetention = ret;
 
+      const timeStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       document.getElementById('page-title').textContent = `Supervision — ${data.serverName || 'KronosPVP'}`;
       document.getElementById('badge-server').textContent = (data.serverName || 'KRONOSPVP').toUpperCase();
       document.getElementById('badge-version').textContent = data.version || 'PAPER 26.1.2';
-      document.getElementById('last-sync').textContent = new Date().toLocaleTimeString('fr-FR');
+      document.getElementById('last-sync').textContent = timeStr;
       document.getElementById('side-uptime').textContent = `Uptime : ${fmtUptime(data.uptimeSeconds)}`;
 
       const tps = Number(data.tps ?? 20);
@@ -1033,7 +1298,6 @@ interval-seconds: 5</pre>
       document.getElementById('kpi-chunks').textContent = `${fmt(chunks)} chunks`;
       document.getElementById('kpi-entities').textContent = `${fmt(entities)} entités`;
 
-      // Machine tab
       document.getElementById('m-ram-used').textContent = `${used} Mo`;
       document.getElementById('m-ram-free').textContent = `Libre : ${Math.max(0, max - used)} Mo`;
       document.getElementById('m-ram-used-pct').textContent = `${usedPct}%`;
@@ -1055,20 +1319,28 @@ interval-seconds: 5</pre>
       document.getElementById('leg-free').textContent = `${freeInHeap} Mo`;
       document.getElementById('leg-unalloc').textContent = `${unalloc} Mo`;
 
-      // Graphs
-      tpsSeries.push(tps);
-      if (tpsSeries.length > MAX_PTS) tpsSeries.shift();
+      const lastTps = tpsPoints[tpsPoints.length - 1];
+      if (!lastTps || lastTps.time !== timeStr || lastTps.val !== tps) {
+        tpsPoints.push({ val: tps, time: timeStr });
+        if (tpsPoints.length > MAX_PTS) tpsPoints.shift();
+      }
+
+      const lastRam = ramPoints[ramPoints.length - 1];
+      if (!lastRam || lastRam.time !== timeStr || lastRam.val !== used) {
+        ramPoints.push({ val: used, time: timeStr });
+        if (ramPoints.length > MAX_PTS) ramPoints.shift();
+      }
+
       document.getElementById('g-tps-val').textContent = `${tps.toFixed(2)} TPS`;
-      drawLineGraph('svg-tps-live', tpsSeries, 10, 20.5, '#10b981', 'grad-tps');
-
-      ramSeries.push(used);
-      if (ramSeries.length > MAX_PTS) ramSeries.shift();
       document.getElementById('g-ram-val').textContent = `${used} Mo`;
-      drawLineGraph('svg-ram-live', ramSeries, 0, max, '#38bdf8', 'grad-ram');
 
-      drawRetentionChart('svg-retention-bars', ret, 'retentionPct', false);
-      drawRetentionChart('svg-ret-detail', ret, activeRetMetric, true);
-      drawWorldsBars(data.worlds);
+      const ramMaxScale = Math.max(256, Math.ceil(Math.max(max, ...ramPoints.map((p) => p.val)) / 256) * 256);
+      drawCleanLine('svg-tps-clean', tpsPoints, 0, 20, '#059669', ' TPS');
+      drawCleanLine('svg-ram-clean', ramPoints, 0, ramMaxScale, '#0284c7', ' Mo');
+
+      renderRetentionBars('overview-ret-bars', ret, 'retentionPct');
+      renderRetentionBars('retention-detail-bars', ret, activeRetMetric);
+      renderWorldsBars(data.worlds);
 
       document.getElementById('retention-tbody').innerHTML = ['1h', '24h', '7d', '30d'].map((k) => {
         const r = ret[k];
@@ -1099,6 +1371,7 @@ interval-seconds: 5</pre>
         </tr>
       `).join('') : '<tr><td colspan="7" class="muted">Aucun monde reçu.</td></tr>';
 
+      renderStatsPage(players);
       renderPlayers(players, document.getElementById('player-filter').value);
     }
 
@@ -1119,20 +1392,19 @@ interval-seconds: 5</pre>
           version: '26.1.2-R0.1-SNAPSHOT',
           tps: 19.96,
           mspt: 10.8,
-          ramUsedMb: 748,
+          ramUsedMb: 1152,
           ramTotalMb: 1236,
           ramMaxMb: 6132,
           processors: 2,
           onlinePlayers: 1,
-          maxPlayers: 50,
-          entities: 92,
+          maxPlayers: 20,
+          entities: 91,
           livingEntities: 91,
           chunks: 625,
-          totalBlocksBroken: 5420 + t,
+          totalBlocksBroken: 3 + t,
           uptimeSeconds: t,
           worlds: [
-            { name: 'world', environment: 'NORMAL', players: 1, chunks: 625, entities: 92, livingEntities: 91, difficulty: 'EASY' },
-            { name: 'factions1', environment: 'NORMAL', players: 0, chunks: 0, entities: 0, livingEntities: 0, difficulty: 'EASY' }
+            { name: 'world', environment: 'NORMAL', players: 1, chunks: 625, entities: 91, livingEntities: 91, difficulty: 'EASY' }
           ],
           players: [{
             name: 'SteveQuest', uuid: '00000000-0000-0000-0000-000000000001',
@@ -1142,7 +1414,7 @@ interval-seconds: 5</pre>
             op: false, flying: false, sprinting: true,
             ip: '127.0.0.1', hand: 'DIAMOND_SWORD',
             playerKills: 3, mobKills: 92, deaths: 2, playtimeMinutes: 225,
-            blocksBroken: 5420 + t, walkKm: 19.2, jumps: 980,
+            blocksBroken: 3 + t, walkKm: 19.2, jumps: 980,
             damageDealt: 1410, damageTaken: 340
           }]
         });
@@ -1182,6 +1454,9 @@ interval-seconds: 5</pre>
 
     document.getElementById('player-filter').addEventListener('input', (e) => {
       if (lastPayload) renderPlayers(lastPayload.players, e.target.value);
+    });
+    document.getElementById('stats-sort').addEventListener('change', () => {
+      if (lastPayload) renderStatsPage(lastPayload.players);
     });
 
     const inputEl = document.getElementById('wss-input');
