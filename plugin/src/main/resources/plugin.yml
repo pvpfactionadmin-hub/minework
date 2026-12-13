@@ -1,0 +1,5 @@
+name: MineWorkAgent
+version: 1.0.0
+main: fr.minework.agent.MineWorkAgent
+api-version: '1.20'
+description: Agent de supervision temps réel pour MineWork
