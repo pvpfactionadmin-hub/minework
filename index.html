@@ -3,59 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MineWork — Supervision & Statistiques</title>
+  <title>MineWork — Supervision, Statistiques & Inventaires</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root[data-theme="dark"] {
-      --bg: #070a0f;
-      --sidebar: #0b0f17;
-      --panel: #0f1520;
-      --panel-2: #141c2b;
-      --panel-sub: #0a0e15;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-hi: rgba(245, 158, 11, 0.55);
-      --grid: rgba(148, 163, 184, 0.09);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --sub: #64748b;
-      --accent: #f59e0b;
-      --accent-soft: rgba(245, 158, 11, 0.14);
-      --sky: #38bdf8;
-      --sky-soft: rgba(56, 189, 248, 0.14);
-      --good: #10b981;
-      --good-soft: rgba(16, 185, 129, 0.15);
-      --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.15);
-      --bad: #ef4444;
-      --bad-soft: rgba(239, 68, 68, 0.15);
-      --violet: #a855f7;
+      --bg: #0b0d10;
+      --side: #0f1217;
+      --card: #141820;
+      --sub: #0d1016;
+      --line: #232936;
+      --line-hi: #d97706;
+      --grid: #1f2633;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.12);
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.12);
+      --warn: #eab308;
+      --warn-bg: rgba(234, 179, 8, 0.12);
+      --err: #ef4444;
+      --err-bg: rgba(239, 68, 68, 0.12);
     }
 
     :root[data-theme="light"] {
-      --bg: #eef2f6;
-      --sidebar: #ffffff;
-      --panel: #ffffff;
-      --panel-2: #f8fafc;
-      --panel-sub: #f1f5f9;
-      --border: rgba(15, 23, 42, 0.11);
-      --border-hi: rgba(217, 119, 6, 0.55);
-      --grid: rgba(15, 23, 42, 0.08);
-      --text: #0f172a;
-      --muted: #475569;
-      --sub: #64748b;
-      --accent: #d97706;
-      --accent-soft: rgba(217, 119, 6, 0.12);
-      --sky: #0284c7;
-      --sky-soft: rgba(2, 132, 199, 0.12);
-      --good: #059669;
-      --good-soft: rgba(5, 150, 105, 0.13);
-      --warn: #d97706;
-      --warn-soft: rgba(217, 119, 6, 0.13);
-      --bad: #dc2626;
-      --bad-soft: rgba(220, 38, 38, 0.13);
-      --violet: #7e22ce;
+      --bg: #f4f5f7;
+      --side: #ffffff;
+      --card: #ffffff;
+      --sub: #f8f9fb;
+      --line: #dfe3ea;
+      --line-hi: #b45309;
+      --grid: #e7ebf1;
+      --text: #111827;
+      --muted: #4b5563;
+      --dim: #6b7280;
+      --amber: #b45309;
+      --amber-bg: rgba(180, 83, 9, 0.09);
+      --blue: #0369a1;
+      --blue-bg: rgba(3, 105, 161, 0.09);
+      --ok: #15803d;
+      --ok-bg: rgba(21, 128, 61, 0.1);
+      --warn: #a16207;
+      --warn-bg: rgba(161, 98, 7, 0.1);
+      --err: #b91c1c;
+      --err-bg: rgba(185, 28, 28, 0.1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -66,13 +62,99 @@
       color: var(--text);
       min-height: 100vh;
       display: flex;
+      font-size: 14px;
+    }
+
+    body.locked {
+      display: block;
+    }
+
+    body.locked #app-shell {
+      display: none !important;
+    }
+
+    body:not(.locked) #auth-gate {
+      display: none !important;
+    }
+
+    /* Écran de connexion bloquant */
+    #auth-gate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--bg);
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .auth-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .auth-field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .auth-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .auth-msg {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      min-height: 18px;
+    }
+
+    .auth-msg.err { color: var(--err); font-weight: 600; }
+    .auth-msg.ok { color: var(--ok); font-weight: 600; }
+
+    #app-shell {
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
     }
 
     aside {
-      width: 252px;
-      background: var(--sidebar);
-      border-right: 1px solid var(--border);
-      padding: 20px 14px;
+      width: 244px;
+      background: var(--side);
+      border-right: 1px solid var(--line);
+      padding: 18px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -85,38 +167,33 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 6px 8px 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
+      gap: 10px;
+      padding: 4px 8px 14px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
     }
 
-    .brand-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--amber);
+      color: #ffffff;
       display: grid;
       place-items: center;
-      font-weight: 800;
-      color: #090c10;
-      font-size: 1.05rem;
-    }
-
-    .brand-title { font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; }
-    .brand-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
-
-    .nav-group { display: flex; flex-direction: column; gap: 3px; }
-    .nav-label {
-      font-size: 0.67rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--sub);
-      padding: 12px 12px 5px;
+      font-family: 'JetBrains Mono', monospace;
       font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
     }
 
-    .nav-btn {
+    .brand-name { font-weight: 800; font-size: 1rem; }
+    .brand-tag { font-size: 0.7rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+    .nav-sec { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); padding: 10px 10px 4px; }
+    .nav-group { display: flex; flex-direction: column; gap: 2px; }
+
+    .nav-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -124,947 +201,1209 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 0.87rem;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.14s;
       text-align: left;
     }
+    .nav-item:hover { background: var(--sub); color: var(--text); }
+    .nav-item.active { background: var(--amber-bg); border-color: var(--line-hi); color: var(--text); }
 
-    .nav-btn:hover { background: var(--panel-sub); color: var(--text); }
-    .nav-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--border-hi);
-      color: var(--text);
-    }
-
-    .nav-count {
+    .nav-badge {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--panel-sub);
-      border: 1px solid var(--border);
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--sub);
+      border: 1px solid var(--line);
       color: var(--text);
     }
 
-    .sidebar-footer {
-      background: var(--panel-sub);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 0.78rem;
+    .side-foot {
+      background: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.76rem;
     }
+    .conn-line { display: flex; align-items: center; gap: 7px; font-weight: 700; margin-bottom: 3px; }
+    .led { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+    .led.on { background: var(--ok); }
 
-    .status-row { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 3px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
-    .dot.live { background: var(--good); box-shadow: 0 0 8px var(--good); }
-
-    main { flex: 1; padding: 24px 30px; max-width: 1520px; width: 100%; margin: 0 auto; }
+    main { flex: 1; padding: 20px 26px; max-width: 1580px; width: 100%; margin: 0 auto; }
 
     header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 22px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
     }
 
-    .meta-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 5px; }
     .chip {
-      display: inline-flex;
-      align-items: center;
-      font-size: 0.71rem;
-      font-weight: 700;
       font-family: 'JetBrains Mono', monospace;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--panel);
-      border: 1px solid var(--border);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--card);
+      border: 1px solid var(--line);
       color: var(--muted);
     }
-    .chip.amber { color: var(--accent); border-color: rgba(217, 119, 6, 0.35); background: var(--accent-soft); }
-    .chip.sky { color: var(--sky); border-color: rgba(2, 132, 199, 0.35); background: var(--sky-soft); }
+    .chip.amber { color: var(--amber); border-color: var(--line-hi); background: var(--amber-bg); }
+    .chip.blue { color: var(--blue); background: var(--blue-bg); }
 
-    h1 { font-size: 1.58rem; font-weight: 800; letter-spacing: -0.02em; }
+    h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
 
-    .header-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-    .pill, .theme-btn {
+    .head-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .box-pill, .btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      background: var(--panel);
-      border: 1px solid var(--border);
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--line);
       color: var(--text);
-      padding: 8px 13px;
-      border-radius: 8px;
-      font-size: 0.81rem;
-      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 6px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .theme-btn { cursor: pointer; }
-    .theme-btn:hover { border-color: var(--border-hi); }
+    .btn:hover { border-color: var(--line-hi); }
+    .btn.primary { background: var(--amber); border-color: var(--amber); color: #ffffff; }
+    .btn.danger { background: var(--err-bg); border-color: var(--err); color: var(--err); }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-bottom: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 16px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .row-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .row-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
 
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 14px;
     }
 
-    .card-head {
+    .card-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .card-title { font-size: 0.96rem; font-weight: 700; }
-    .card-sub { font-size: 0.79rem; color: var(--muted); margin-top: 2px; }
+    .card-h { font-size: 0.92rem; font-weight: 700; }
+    .card-d { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
 
-    .kpi-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
-    .kpi-val { font-size: 1.58rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
-    .kpi-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.77rem; color: var(--muted); }
+    .k-lbl { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .k-num { font-family: 'JetBrains Mono', monospace; font-size: 1.42rem; font-weight: 700; margin-top: 4px; }
+    .k-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.74rem; color: var(--muted); }
 
-    .bar { width: 100%; height: 6px; background: var(--panel-sub); border-radius: 999px; overflow: hidden; margin-top: 8px; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; background: var(--accent); }
-    .bar-fill.good { background: var(--good); }
-    .bar-fill.sky { background: var(--sky); }
-    .bar-fill.hp { background: var(--bad); }
-    .bar-fill.food { background: var(--warn); }
+    .meter { width: 100%; height: 5px; background: var(--sub); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; margin-top: 7px; }
+    .meter-fill { height: 100%; transition: width 0.25s ease; background: var(--amber); }
+    .meter-fill.ok { background: var(--ok); }
+    .meter-fill.blue { background: var(--blue); }
+    .meter-fill.err { background: var(--err); }
+    .meter-fill.warn { background: var(--warn); }
 
-    /* Graphiques propres */
-    .plot-box {
+    .plot {
       position: relative;
-      background: var(--panel-sub);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px 8px;
-      height: 195px;
+      background: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 10px;
+      height: 205px;
     }
-    svg.chart-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .plot.tall { height: 245px; }
+    svg.svg-plot { width: 100%; height: 100%; display: block; overflow: visible; }
 
-    .chart-tooltip {
+    .tip {
       position: fixed;
       pointer-events: none;
-      z-index: 50;
-      background: var(--panel);
-      border: 1px solid var(--border-hi);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 7px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      z-index: 60;
       display: none;
-    }
-
-    /* Barres de rétention clean */
-    .ret-bars-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      background: var(--panel-sub);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-    }
-    .ret-row { display: flex; flex-direction: column; gap: 5px; }
-    .ret-row-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-    .ret-track {
-      width: 100%;
-      height: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .ret-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
-
-    /* RAM stack */
-    .ram-stack-box {
-      background: var(--panel-sub);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .ram-stacked-bar {
-      width: 100%;
-      height: 24px;
-      border-radius: 7px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      display: flex;
-    }
-    .ram-seg-used { background: var(--sky); height: 100%; transition: width 0.35s ease; }
-    .ram-seg-free { background: var(--good); height: 100%; transition: width 0.35s ease; }
-    .ram-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .ram-leg-item { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
-    .ram-leg-title { color: var(--muted); font-size: 0.72rem; font-weight: 600; }
-    .ram-leg-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; margin-top: 3px; font-size: 0.88rem; }
-
-    .seg-group { display: inline-flex; background: var(--panel-sub); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 2px; }
-    .seg-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .seg-btn.active { background: var(--accent); color: #090c10; }
-
-    .tag {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      font-family: 'JetBrains Mono', monospace;
-      background: var(--panel-sub);
-      border: 1px solid var(--border);
+      background: var(--card);
+      border: 1px solid var(--line-hi);
       color: var(--text);
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
     }
-    .tag.good { background: var(--good-soft); border-color: transparent; color: var(--good); }
-    .tag.warn { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
-    .tag.bad { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
-    .tag.sky { background: var(--sky-soft); border-color: transparent; color: var(--sky); }
-    .tag.op { background: rgba(168, 85, 247, 0.14); border-color: rgba(168, 85, 247, 0.35); color: var(--violet); }
 
-    .players-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(370px, 1fr)); gap: 16px; }
-    .p-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+    .bar-list {
       display: flex;
       flex-direction: column;
-      gap: 11px;
-    }
-    .p-card:hover { border-color: var(--border-hi); }
-    .p-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .p-id { display: flex; align-items: center; gap: 11px; }
-    .p-ava { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-sub); }
-    .p-name { font-weight: 800; font-size: 1.02rem; }
-    .p-uuid { font-family: 'JetBrains Mono', monospace; font-size: 0.69rem; color: var(--muted); }
-    .p-badges { display: flex; flex-wrap: wrap; gap: 5px; }
-    .p-vitals {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
       gap: 10px;
-      background: var(--panel-sub);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
+      background: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
     }
-    .v-lbl { display: flex; justify-content: space-between; font-size: 0.73rem; color: var(--muted); font-weight: 600; }
-    .p-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
-    .s-box {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--panel-sub);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 6px 9px;
-      font-size: 0.76rem;
-    }
-    .s-box span:first-child { color: var(--muted); }
-    .s-box span:last-child { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+    .b-row { display: flex; flex-direction: column; gap: 4px; }
+    .b-head { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; }
+    .b-track { width: 100%; height: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+    .b-fill { height: 100%; transition: width 0.25s ease; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th { text-align: left; color: var(--muted); font-size: 0.71rem; text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    td { padding: 11px 12px; border-bottom: 1px solid var(--border); }
+    .ram-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .ram-cell { background: var(--sub); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+    .ram-cell span { display: block; font-size: 0.69rem; color: var(--muted); }
+    .ram-cell strong { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
+
+    .seg { display: inline-flex; background: var(--sub); border: 1px solid var(--line); border-radius: 6px; padding: 2px; gap: 2px; }
+    .seg button {
+      background: transparent; border: none; color: var(--muted);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      padding: 4px 9px; border-radius: 4px; cursor: pointer;
+    }
+    .seg button.active { background: var(--amber); color: #ffffff; }
+
+    .badge {
+      display: inline-block; padding: 1px 7px; border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700;
+      background: var(--sub); border: 1px solid var(--line); color: var(--text);
+    }
+    .badge.ok { background: var(--ok-bg); border-color: transparent; color: var(--ok); }
+    .badge.warn { background: var(--warn-bg); border-color: transparent; color: var(--warn); }
+    .badge.err { background: var(--err-bg); border-color: transparent; color: var(--err); }
+    .badge.blue { background: var(--blue-bg); border-color: transparent; color: var(--blue); }
+    .badge.amber { background: var(--amber-bg); border-color: transparent; color: var(--amber); }
+
+    .players-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(390px, 1fr)); gap: 14px; }
+    .pc {
+      background: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pc-who { display: flex; align-items: center; gap: 10px; }
+    .pc-head { width: 40px; height: 40px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); }
+    .pc-name { font-weight: 800; font-size: 0.96rem; }
+    .pc-uuid { font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; color: var(--dim); }
+    .pc-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+    .pc-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+    .pc-b-lbl { display: flex; justify-content: space-between; font-size: 0.71rem; color: var(--muted); }
+    .pc-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 7px; }
+    .kv {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 5px;
+      padding: 5px 8px; font-size: 0.72rem;
+    }
+    .kv span:first-child { color: var(--muted); }
+    .kv span:last-child { font-family: 'JetBrains Mono', monospace; font-weight: 600; text-align: right; }
+
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(64px, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .slot-box {
+      background: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px;
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 0.68rem;
+      overflow: hidden;
+    }
+    .slot-box:hover { border-color: var(--line-hi); }
+    .slot-box.selected { border-color: var(--amber); background: var(--amber-bg); }
+    .slot-box.empty { opacity: 0.55; }
+    .slot-id { font-family: 'JetBrains Mono', monospace; color: var(--dim); font-size: 0.64rem; }
+    .slot-mat { font-family: 'JetBrains Mono', monospace; font-weight: 700; word-break: break-all; line-height: 1.15; }
+    .slot-qty { font-family: 'JetBrains Mono', monospace; color: var(--amber); font-weight: 700; text-align: right; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th { text-align: left; color: var(--muted); font-size: 0.69rem; text-transform: uppercase; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--line); }
 
     .view { display: none; }
     .view.active { display: block; }
 
-    input[type="text"], select {
-      background: var(--panel-sub);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      outline: none;
+    input[type="text"], input[type="password"], input[type="number"], select {
+      background: var(--sub); border: 1px solid var(--line); color: var(--text);
+      padding: 8px 11px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; outline: none;
     }
+    input:focus, select:focus { border-color: var(--line-hi); }
 
-    .btn { border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; font-size: 0.83rem; cursor: pointer; }
-    .btn-amber { background: var(--accent); color: #090c10; }
-    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-
-    pre.cfg {
-      background: var(--panel-sub);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      overflow-x: auto;
-      margin-top: 10px;
+    pre.code {
+      background: var(--sub); border: 1px solid var(--line); border-radius: 6px;
+      padding: 11px; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; overflow-x: auto; margin-top: 10px;
     }
 
     .mono { font-family: 'JetBrains Mono', monospace; }
-    .muted { color: var(--muted); font-size: 0.83rem; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
 
     @media (max-width: 900px) {
-      body { flex-direction: column; }
+      #app-shell { flex-direction: column; }
       aside { width: 100%; height: auto; position: static; }
-      main { padding: 18px 14px; }
-      .grid-2, .players-grid, .ram-legend { grid-template-columns: 1fr; }
+      main { padding: 16px 12px; }
+      .row-2, .players-wrap, .ram-grid { grid-template-columns: 1fr; }
+      .inv-grid { grid-template-columns: repeat(3, 1fr); }
     }
   </style>
 </head>
-<body>
-  <div id="chart-tooltip" class="chart-tooltip"></div>
+<body class="locked">
+  <div id="tip" class="tip"></div>
 
-  <aside>
-    <div>
-      <div class="brand">
-        <div class="brand-logo">MW</div>
-        <div>
-          <div class="brand-title">MINEWORK</div>
-          <div class="brand-sub">Supervision Compétitive</div>
+  <!-- ÉCRAN DE CONNEXION OBLIGATOIRE AVANT ACCÈS AU PANEL -->
+  <section id="auth-gate" aria-label="Connexion au panel MineWork">
+    <div class="auth-box">
+      <div class="auth-head">
+        <div class="auth-brand">
+          <div class="brand-mark">MW</div>
+          <div>
+            <div class="brand-name">MINEWORK</div>
+            <div class="brand-tag">ACCÈS RESTREINT</div>
+          </div>
         </div>
+        <button type="button" class="btn" id="gate-theme-btn">Mode Sombre</button>
       </div>
 
-      <div class="nav-group">
-        <div class="nav-label">Supervision</div>
-        <button class="nav-btn active" data-view="overview">Vue d'ensemble</button>
-        <button class="nav-btn" data-view="stats">Statistiques</button>
-        <button class="nav-btn" data-view="retention">Rétention & Graphiques</button>
-        <button class="nav-btn" data-view="machine">Machine, RAM & Mondes</button>
-        <button class="nav-btn" data-view="players">
-          <span>Joueurs</span>
-          <span class="nav-count" id="nav-players-count">0</span>
-        </button>
+      <p class="muted" style="margin-bottom:14px;">
+        Connecte-toi avec un compte autorisé (<strong>Kalwa</strong> ou <strong>SteveQuest</strong>) pour accéder au panel.
+      </p>
 
-        <div class="nav-label">Système</div>
-        <button class="nav-btn" data-view="link">Liaison & Config</button>
-      </div>
+      <form id="gate-form">
+        <div class="auth-field">
+          <label for="gate-user">Compte</label>
+          <input type="text" id="gate-user" placeholder="Kalwa ou SteveQuest" autocomplete="username" required />
+        </div>
+
+        <div class="auth-field">
+          <label for="gate-pass">Mot de passe</label>
+          <input type="password" id="gate-pass" placeholder="Mot de passe" autocomplete="current-password" required />
+        </div>
+
+        <div class="auth-field">
+          <label for="gate-wss">Relais WebSocket / API</label>
+          <input type="text" id="gate-wss" value="wss://minework.onrender.com" />
+        </div>
+
+        <div class="auth-actions">
+          <button type="submit" class="btn primary" id="gate-submit" style="flex:1;justify-content:center;">Se connecter</button>
+          <button type="button" class="btn" id="gate-demo-btn">Démo locale</button>
+        </div>
+      </form>
+
+      <div id="gate-msg" class="auth-msg muted"></div>
     </div>
+  </section>
 
-    <div class="sidebar-footer">
-      <div class="status-row">
-        <span id="side-dot" class="dot"></span>
-        <span id="side-status">Connexion...</span>
-      </div>
-      <div class="muted" id="side-uptime">Uptime : 0h 0m 0s</div>
-    </div>
-  </aside>
-
-  <main>
-    <header>
+  <!-- PANEL PRINCIPAL (MASQUÉ TANT QUE NON AUTHENTIFIÉ) -->
+  <div id="app-shell">
+    <aside>
       <div>
-        <div class="meta-strip">
-          <span class="chip amber" id="badge-server">KRONOSPVP</span>
-          <span class="chip sky" id="badge-version">PAPER 26.1.2</span>
-          <span class="chip" id="badge-host">AcoreHosting • 0.0.0.0:20488</span>
-        </div>
-        <h1 id="page-title">Supervision Serveur</h1>
-      </div>
-
-      <div class="header-right">
-        <button type="button" class="theme-btn" id="theme-toggle">Mode Sombre</button>
-        <div class="pill">
-          <span class="muted">Synchro :</span>
-          <span class="mono" id="last-sync">--:--:--</span>
-        </div>
-        <div class="pill">
-          <span id="top-dot" class="dot"></span>
-          <span id="top-status">Connexion...</span>
-        </div>
-      </div>
-    </header>
-
-    <!-- VUE D'ENSEMBLE -->
-    <section id="view-overview" class="view active">
-      <div class="kpi-grid">
-        <div class="card">
-          <div class="kpi-label">TPS / MSPT</div>
-          <div class="kpi-val" id="kpi-tps">20.00</div>
-          <div class="bar"><div class="bar-fill good" id="bar-tps" style="width:100%"></div></div>
-          <div class="kpi-foot"><span id="kpi-mspt">MSPT : 0.0 ms</span><span class="tag good" id="tag-tps">STABLE</span></div>
-        </div>
-
-        <div class="card">
-          <div class="kpi-label">MÉMOIRE RAM</div>
-          <div class="kpi-val" id="kpi-ram">0 Mo</div>
-          <div class="bar"><div class="bar-fill sky" id="bar-ram" style="width:0%"></div></div>
-          <div class="kpi-foot"><span id="kpi-ram-detail">0 / 0 Mo</span><span class="mono" id="kpi-ram-pct">0%</span></div>
-        </div>
-
-        <div class="card">
-          <div class="kpi-label">JOUEURS EN LIGNE</div>
-          <div class="kpi-val" id="kpi-players">0 / 20</div>
-          <div class="bar"><div class="bar-fill" id="bar-players" style="width:0%"></div></div>
-          <div class="kpi-foot"><span id="kpi-ping">Ping moy : 0 ms</span><span class="mono" id="kpi-threads">0c</span></div>
-        </div>
-
-        <div class="card">
-          <div class="kpi-label">BLOCS CASSÉS</div>
-          <div class="kpi-val" id="kpi-blocks">0</div>
-          <div class="bar"><div class="bar-fill sky" id="bar-chunks" style="width:25%"></div></div>
-          <div class="kpi-foot"><span id="kpi-chunks">0 chunks</span><span id="kpi-entities">0 entités</span></div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Performance TPS (0 – 20 TPS)</div>
-              <div class="card-sub">Survolez la courbe pour inspecter chaque relevé</div>
-            </div>
-            <span class="tag good" id="g-tps-val">20.00 TPS</span>
-          </div>
-          <div class="plot-box"><svg id="svg-tps-clean" class="chart-svg" viewBox="0 0 520 170"></svg></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Empreinte RAM JVM (Mo)</div>
-              <div class="card-sub">Échelle calibrée sur la mémoire utilisée en direct</div>
-            </div>
-            <span class="tag sky" id="g-ram-val">0 Mo</span>
-          </div>
-          <div class="plot-box"><svg id="svg-ram-clean" class="chart-svg" viewBox="0 0 520 170"></svg></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
+        <div class="brand">
+          <div class="brand-mark">MW</div>
           <div>
-            <div class="card-title">Rétention Serveur — 1h / 24h / 7j / 30j</div>
-            <div class="card-sub">Taux de présence mesuré sur chaque fenêtre temporelle</div>
+            <div class="brand-name">MINEWORK</div>
+            <div class="brand-tag">TELEMETRY v1.2</div>
           </div>
         </div>
-        <div class="ret-bars-list" id="overview-ret-bars"></div>
-      </div>
-    </section>
 
-    <!-- PAGE STATISTIQUES -->
-    <section id="view-stats" class="view">
-      <div class="kpi-grid">
-        <div class="card">
-          <div class="kpi-label">KILLS PVP (CUMULÉ)</div>
-          <div class="kpi-val" id="st-pvp-kills">0</div>
-          <div class="kpi-foot"><span id="st-deaths">Morts : 0</span><span class="tag good" id="st-kdr">KDR 0.00</span></div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">KILLS MOBS / SAUTS</div>
-          <div class="kpi-val" id="st-mob-kills">0</div>
-          <div class="kpi-foot"><span id="st-jumps">Sauts : 0</span><span class="tag sky">PVE</span></div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">DISTANCE PARCOURUE</div>
-          <div class="kpi-val" id="st-walk-km">0.00 km</div>
-          <div class="kpi-foot"><span id="st-playtime">Temps jeu : 0 min</span><span class="tag">MOUVEMENT</span></div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">DÉGÂTS INFLIGÉS / SUBIS</div>
-          <div class="kpi-val" id="st-dmg-dealt">0</div>
-          <div class="kpi-foot"><span id="st-dmg-taken">Subis : 0</span><span class="tag warn">COMBAT</span></div>
+        <div class="nav-sec">Monitoring</div>
+        <div class="nav-group">
+          <button class="nav-item active" data-view="overview">Vue d'ensemble</button>
+          <button class="nav-item" data-view="stats">Statistiques</button>
+          <button class="nav-item" data-view="retention">Rétention</button>
+          <button class="nav-item" data-view="machine">Machine & Mondes</button>
+          <button class="nav-item" data-view="players">
+            <span>Joueurs & Inventaires</span>
+            <span class="nav-badge" id="nav-p-count">0</span>
+          </button>
+
+          <div class="nav-sec">Système</div>
+          <button class="nav-item" data-view="link">Comptes & Liaison</button>
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Répartition des Blocs Cassés par Joueur</div>
-              <div class="card-sub">Comparatif direct des joueurs connectés</div>
-            </div>
-          </div>
-          <div class="plot-box"><svg id="svg-stats-blocks" class="chart-svg" viewBox="0 0 520 170"></svg></div>
+      <div class="side-foot">
+        <div class="conn-line">
+          <span id="side-led" class="led"></span>
+          <span id="side-conn">Connexion...</span>
         </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Latence (Ping) par Joueur</div>
-              <div class="card-sub">Plus la barre est courte, meilleure est la connexion</div>
-            </div>
-          </div>
-          <div class="plot-box"><svg id="svg-stats-ping" class="chart-svg" viewBox="0 0 520 170"></svg></div>
-        </div>
+        <div class="muted" id="side-user">Session : non connecté</div>
+        <div class="muted" id="side-up">Uptime : 0h 0m 0s</div>
       </div>
+    </aside>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Classement & Statistiques Détaillées</div>
-            <div class="card-sub">Tri instantané par statistique clé</div>
+    <main>
+      <header>
+        <div>
+          <div class="tags">
+            <span class="chip amber" id="h-srv">KRONOSPVP</span>
+            <span class="chip blue" id="h-ver">PAPER 26.1.2</span>
+            <span class="chip" id="h-host">AcoreHosting • 0.0.0.0:20488</span>
           </div>
-          <select id="stats-sort">
-            <option value="blocksBroken">Tri : Blocs cassés</option>
-            <option value="playerKills">Tri : Kills PvP</option>
-            <option value="playtimeMinutes">Tri : Temps de jeu</option>
-            <option value="walkKm">Tri : Distance (km)</option>
-            <option value="ping">Tri : Ping (ms)</option>
-          </select>
+          <h1 id="h-title">KronosPVP</h1>
         </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Joueur</th>
-                <th>Blocs cassés</th>
-                <th>Kills / Morts</th>
-                <th>KDR</th>
-                <th>Mobs</th>
-                <th>Distance</th>
-                <th>Temps jeu</th>
-                <th>Ping</th>
-              </tr>
-            </thead>
-            <tbody id="stats-leaderboard-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
-    <!-- RÉTENTION & GRAPHIQUES -->
-    <section id="view-retention" class="view">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Analyse Rétention & Activité (1h / 24h / 7j / 30j)</div>
-            <div class="card-sub">Basculez entre rétention, moyenne joueurs, pic ou blocs cassés</div>
+        <div class="head-controls">
+          <span class="chip" id="h-account">Compte : -</span>
+          <button type="button" class="btn" id="theme-btn">Mode Sombre</button>
+          <button type="button" class="btn danger" id="btn-logout">Déconnexion</button>
+          <div class="box-pill">
+            <span class="muted">Reçu :</span>
+            <span class="mono" id="h-time">--:--:--</span>
           </div>
-          <div class="seg-group" id="ret-metric-switch">
-            <button class="seg-btn active" data-metric="retentionPct">Rétention %</button>
-            <button class="seg-btn" data-metric="avgPlayers">Moy. Joueurs</button>
-            <button class="seg-btn" data-metric="peakPlayers">Pic Joueurs</button>
-            <button class="seg-btn" data-metric="blocksBrokenDelta">Blocs Cassés</button>
+          <div class="box-pill">
+            <span id="top-led" class="led"></span>
+            <span id="top-conn">Connexion...</span>
           </div>
         </div>
-        <div class="ret-bars-list" id="retention-detail-bars"></div>
-      </div>
+      </header>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Synthèse par fenêtre temporelle</div>
-            <div class="card-sub">Indicateurs clés sur 1h, 24h, 7j et 30j</div>
+      <!-- VUE D'ENSEMBLE -->
+      <section id="view-overview" class="view active">
+        <div class="row-kpis">
+          <div class="card">
+            <div class="k-lbl">TPS (1m)</div>
+            <div class="k-num" id="o-tps">20.00</div>
+            <div class="meter"><div class="meter-fill ok" id="o-bar-tps" style="width:100%"></div></div>
+            <div class="k-sub"><span id="o-mspt">MSPT : 0.0 ms</span><span class="badge ok" id="o-badge-tps">OK</span></div>
+          </div>
+          <div class="card">
+            <div class="k-lbl">RAM UTILISÉE</div>
+            <div class="k-num" id="o-ram">0 Mo</div>
+            <div class="meter"><div class="meter-fill blue" id="o-bar-ram" style="width:0%"></div></div>
+            <div class="k-sub"><span id="o-ram-sub">0 / 0 Mo</span><span class="mono" id="o-ram-pct">0%</span></div>
+          </div>
+          <div class="card">
+            <div class="k-lbl">JOUEURS</div>
+            <div class="k-num" id="o-players">0 / 20</div>
+            <div class="meter"><div class="meter-fill" id="o-bar-players" style="width:0%"></div></div>
+            <div class="k-sub"><span id="o-ping">Ping moy : 0 ms</span><span class="mono" id="o-threads">0 th</span></div>
+          </div>
+          <div class="card">
+            <div class="k-lbl">BLOCS CASSÉS</div>
+            <div class="k-num" id="o-blocks">0</div>
+            <div class="meter"><div class="meter-fill blue" id="o-bar-chunks" style="width:30%"></div></div>
+            <div class="k-sub"><span id="o-chunks">0 chunks</span><span id="o-ent">0 entités</span></div>
           </div>
         </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Période</th>
-                <th>Rétention</th>
-                <th>Moy. joueurs</th>
-                <th>Pic joueurs</th>
-                <th>Pseudos uniques</th>
-                <th>TPS moyen</th>
-                <th>Blocs cassés</th>
-              </tr>
-            </thead>
-            <tbody id="retention-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
 
-    <!-- MACHINE, RAM & MONDES -->
-    <section id="view-machine" class="view">
-      <div class="grid-4">
-        <div class="card">
-          <div class="kpi-label">RAM UTILISÉE</div>
-          <div class="kpi-val" id="m-ram-used">0 Mo</div>
-          <div class="bar"><div class="bar-fill sky" id="m-bar-used" style="width:0%"></div></div>
-          <div class="kpi-foot"><span id="m-ram-free">Libre : 0 Mo</span><span class="mono" id="m-ram-used-pct">0%</span></div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">HEAP ALLOUÉ (TOTAL)</div>
-          <div class="kpi-val" id="m-ram-total">0 Mo</div>
-          <div class="bar"><div class="bar-fill" id="m-bar-total" style="width:0%"></div></div>
-          <div class="kpi-foot"><span id="m-ram-max">Max Xmx : 0 Mo</span><span class="mono" id="m-ram-total-pct">0%</span></div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">PROCESSEUR / THREADS</div>
-          <div class="kpi-val" id="m-cpu">0</div>
-          <div class="bar"><div class="bar-fill good" id="m-bar-cpu" style="width:50%"></div></div>
-          <div class="kpi-foot"><span>Cores / Threads JVM</span><span class="mono">PaperMC</span></div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">ENTITÉS & CHUNKS</div>
-          <div class="kpi-val" id="m-chunks">0</div>
-          <div class="bar"><div class="bar-fill sky" id="m-bar-chunks" style="width:40%"></div></div>
-          <div class="kpi-foot"><span id="m-entities">0 entités</span><span id="m-living">0 créatures</span></div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Répartition Mémoire JVM</div>
-              <div class="card-sub">Utilisée, disponible dans le heap, et marge jusqu'à Xmx</div>
-            </div>
-          </div>
-          <div class="ram-stack-box">
-            <div class="ram-stacked-bar">
-              <div class="ram-seg-used" id="ram-seg-used" style="width:12%"></div>
-              <div class="ram-seg-free" id="ram-seg-free" style="width:8%"></div>
-            </div>
-            <div class="ram-legend">
-              <div class="ram-leg-item">
-                <div class="ram-leg-title">Utilisée</div>
-                <div class="ram-leg-val" id="leg-used">0 Mo</div>
+        <div class="row-2">
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <div class="card-h">TPS (0 – 20)</div>
+                <div class="card-d">Survoler un point pour voir la valeur et l'heure</div>
               </div>
-              <div class="ram-leg-item">
-                <div class="ram-leg-title">Libre dans Heap</div>
-                <div class="ram-leg-val" id="leg-free">0 Mo</div>
+              <span class="badge ok" id="o-g-tps">20.00</span>
+            </div>
+            <div class="plot"><svg id="plot-tps" class="svg-plot" viewBox="0 0 520 185"></svg></div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <div class="card-h">RAM JVM (Mo)</div>
+                <div class="card-d">Échelle calibrée sur la mémoire</div>
               </div>
-              <div class="ram-leg-item">
-                <div class="ram-leg-title">Marge Max (Xmx)</div>
-                <div class="ram-leg-val" id="leg-unalloc">0 Mo</div>
+              <span class="badge blue" id="o-g-ram">0 Mo</span>
+            </div>
+            <div class="plot"><svg id="plot-ram" class="svg-plot" viewBox="0 0 520 185"></svg></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Graphique de Rétention (1h / 24h / 7j / 30j)</div>
+              <div class="card-d">Courbe et points gradués sur les 4 fenêtres de rétention</div>
+            </div>
+          </div>
+          <div class="plot tall"><svg id="plot-ret-overview" class="svg-plot" viewBox="0 0 680 225"></svg></div>
+        </div>
+      </section>
+
+      <!-- STATISTIQUES COMPLÈTES -->
+      <section id="view-stats" class="view">
+        <div class="row-kpis">
+          <div class="card">
+            <div class="k-lbl">KILLS PVP / MORTS</div>
+            <div class="k-num" id="s-pvp">0</div>
+            <div class="k-sub"><span id="s-deaths">Morts : 0</span><span class="badge ok" id="s-kdr">KDR 0.00</span></div>
+          </div>
+          <div class="card">
+            <div class="k-lbl">KILLS MOBS / SAUTS</div>
+            <div class="k-num" id="s-mobs">0</div>
+            <div class="k-sub"><span id="s-jumps">Sauts : 0</span><span class="badge blue">PVE</span></div>
+          </div>
+          <div class="card">
+            <div class="k-lbl">DISTANCE TOTALE</div>
+            <div class="k-num" id="s-dist">0.00 km</div>
+            <div class="k-sub"><span id="s-play">Temps : 0 min</span><span class="badge">MOUVEMENT</span></div>
+          </div>
+          <div class="card">
+            <div class="k-lbl">DÉGÂTS INFLIGÉS / SUBIS</div>
+            <div class="k-num" id="s-dmg-out">0</div>
+            <div class="k-sub"><span id="s-dmg-in">Subis : 0</span><span class="badge warn">COMBAT</span></div>
+          </div>
+          <div class="card">
+            <div class="k-lbl">PÊCHE / REPRO / CONTENEURS</div>
+            <div class="k-num" id="s-fish">0</div>
+            <div class="k-sub"><span id="s-breed">Repro : 0</span><span class="mono" id="s-containers">0 coffres</span></div>
+          </div>
+        </div>
+
+        <div class="row-4">
+          <div class="card">
+            <div class="k-lbl">TPS (1m / 5m / 15m)</div>
+            <div class="k-num mono" id="s-tps-multi" style="font-size:1.05rem;">20.0 / 20.0 / 20.0</div>
+            <div class="k-sub"><span>Moyennes glissantes</span></div>
+          </div>
+          <div class="card">
+            <div class="k-lbl">THREADS / CHARGE OS</div>
+            <div class="k-num mono" id="s-os-load" style="font-size:1.05rem;">0 th • 0.00</div>
+            <div class="k-sub"><span id="s-cores">0 cœurs</span><span class="mono" id="s-plugins">0 plugins</span></div>
+          </div>
+          <div class="card">
+            <div class="k-lbl">DISTANCES (MARCHE / ELYTRA / BATEAU)</div>
+            <div class="k-num mono" id="s-dist-walk" style="font-size:1.05rem;">0.00 km</div>
+            <div class="k-sub"><span id="s-dist-sub">Nage / Vol / Cheval</span></div>
+          </div>
+          <div class="card">
+            <div class="k-lbl">VIEW / SIM DISTANCES</div>
+            <div class="k-num mono" id="s-vd-sd" style="font-size:1.05rem;">VD 0 / SD 0</div>
+            <div class="k-sub"><span id="s-mode">Mode : -</span></div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <div class="card-h">Blocs cassés par joueur</div>
+                <div class="card-d">Comparatif direct des joueurs connectés</div>
               </div>
             </div>
+            <div class="plot"><svg id="plot-s-blocks" class="svg-plot" viewBox="0 0 520 185"></svg></div>
+          </div>
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <div class="card-h">Ping par joueur (ms)</div>
+                <div class="card-d">Latence réseau en direct</div>
+              </div>
+            </div>
+            <div class="plot"><svg id="plot-s-ping" class="svg-plot" viewBox="0 0 520 185"></svg></div>
           </div>
         </div>
 
         <div class="card">
-          <div class="card-head">
+          <div class="card-top">
             <div>
-              <div class="card-title">Chunks Chargés par Monde</div>
-              <div class="card-sub">Comparaison propre entre les mondes actifs</div>
+              <div class="card-h">Classement & Statistiques Détaillées</div>
+              <div class="card-d">Tri instantané par statistique</div>
+            </div>
+            <select id="s-sort">
+              <option value="blocksBroken">Tri : Blocs cassés</option>
+              <option value="playerKills">Tri : Kills PvP</option>
+              <option value="totalDistKm">Tri : Distance totale</option>
+              <option value="damageDealt">Tri : Dégâts infligés</option>
+              <option value="playtimeMinutes">Tri : Temps de jeu</option>
+              <option value="ping">Tri : Ping</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Joueur</th>
+                  <th>Blocs</th>
+                  <th>Kills / Morts</th>
+                  <th>KDR</th>
+                  <th>Mobs</th>
+                  <th>Distance</th>
+                  <th>Dégâts</th>
+                  <th>Pêche / Repro</th>
+                  <th>Temps</th>
+                  <th>Ping</th>
+                </tr>
+              </thead>
+              <tbody id="s-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- RÉTENTION -->
+      <section id="view-retention" class="view">
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Graphique de Rétention & Activité (1h / 24h / 7j / 30j)</div>
+              <div class="card-d">Courbe et points gradués avec infobulle</div>
+            </div>
+            <div class="seg" id="ret-seg">
+              <button type="button" class="active" data-m="retentionPct">Rétention %</button>
+              <button type="button" data-m="avgPlayers">Moy. joueurs</button>
+              <button type="button" data-m="peakPlayers">Pic joueurs</button>
+              <button type="button" data-m="blocksBrokenDelta">Blocs cassés</button>
             </div>
           </div>
-          <div class="ret-bars-list" id="worlds-bars-box"></div>
+          <div class="plot tall"><svg id="plot-ret-detail" class="svg-plot" viewBox="0 0 680 225"></svg></div>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Mondes chargés</div>
-            <div class="card-sub">Détail complet par monde</div>
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Détail par période</div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Période</th>
+                  <th>Rétention</th>
+                  <th>Moy. joueurs</th>
+                  <th>Pic joueurs</th>
+                  <th>Pseudos uniques</th>
+                  <th>TPS moyen</th>
+                  <th>Blocs cassés</th>
+                </tr>
+              </thead>
+              <tbody id="r-table"></tbody>
+            </table>
           </div>
         </div>
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Monde</th>
-                <th>Dimension</th>
-                <th>Joueurs</th>
-                <th>Chunks</th>
-                <th>Entités</th>
-                <th>Créatures</th>
-                <th>Difficulté</th>
-              </tr>
-            </thead>
-            <tbody id="worlds-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- JOUEURS -->
-    <section id="view-players" class="view">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Joueurs en ligne — Fiches Complètes</div>
-            <div class="card-sub">Santé, faim, saturation, XP, mode de jeu, IP, ping, blocs cassés, distance, K/D et temps de jeu</div>
+      <!-- MACHINE & MONDES -->
+      <section id="view-machine" class="view">
+        <div class="row-4">
+          <div class="card">
+            <div class="k-lbl">RAM UTILISÉE</div>
+            <div class="k-num" id="m-used">0 Mo</div>
+            <div class="meter"><div class="meter-fill blue" id="m-b-used" style="width:0%"></div></div>
+            <div class="k-sub"><span id="m-free">Libre : 0 Mo</span><span class="mono" id="m-pct-u">0%</span></div>
           </div>
-          <input type="text" id="player-filter" placeholder="Rechercher pseudo, monde, IP..." style="width:280px;" />
-        </div>
-        <div id="players-container" class="players-grid"></div>
-      </div>
-    </section>
-
-    <!-- LIAISON & CONFIG -->
-    <section id="view-link" class="view">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <div class="card-title">Connexion Relais WebSocket</div>
-            <div class="card-sub">Sauvegardée automatiquement dans votre navigateur</div>
+          <div class="card">
+            <div class="k-lbl">HEAP ALLOUÉ</div>
+            <div class="k-num" id="m-heap">0 Mo</div>
+            <div class="meter"><div class="meter-fill" id="m-b-heap" style="width:0%"></div></div>
+            <div class="k-sub"><span id="m-max">Xmx : 0 Mo</span><span class="mono" id="m-pct-h">0%</span></div>
+          </div>
+          <div class="card">
+            <div class="k-lbl">CŒURS / THREADS</div>
+            <div class="k-num" id="m-cores">0</div>
+            <div class="meter"><div class="meter-fill ok" style="width:60%"></div></div>
+            <div class="k-sub"><span id="m-th">0 threads actifs</span><span class="mono">JVM</span></div>
+          </div>
+          <div class="card">
+            <div class="k-lbl">CHUNKS / ENTITÉS</div>
+            <div class="k-num" id="m-chunks">0</div>
+            <div class="meter"><div class="meter-fill blue" style="width:45%"></div></div>
+            <div class="k-sub"><span id="m-ent">0 entités</span><span id="m-liv">0 créatures</span></div>
           </div>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <input type="text" id="wss-input" value="wss://minework.onrender.com" style="flex:1;min-width:240px;" />
-          <button type="button" class="btn btn-amber" id="btn-connect">Connecter</button>
-          <button type="button" class="btn btn-ghost" id="btn-demo">Mode démo</button>
+
+        <div class="row-2">
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <div class="card-h">Répartition RAM</div>
+                <div class="card-d">Utilisée, disponible dans le heap, et marge jusqu'à Xmx</div>
+              </div>
+            </div>
+            <div class="bar-list">
+              <div class="b-row">
+                <div class="b-head"><span>Utilisée + Libre Heap sur Xmx</span><span class="mono" id="m-stack-txt">0 / 0 Mo</span></div>
+                <div class="b-track" style="display:flex;">
+                  <div id="m-seg-u" style="height:100%;background:var(--blue);width:0%;"></div>
+                  <div id="m-seg-f" style="height:100%;background:var(--ok);width:0%;"></div>
+                </div>
+              </div>
+            </div>
+            <div class="ram-grid">
+              <div class="ram-cell"><span>Utilisée</span><strong id="mc-u">0 Mo</strong></div>
+              <div class="ram-cell"><span>Libre Heap</span><strong id="mc-f">0 Mo</strong></div>
+              <div class="ram-cell"><span>Marge Max (Xmx)</span><strong id="mc-m">0 Mo</strong></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <div class="card-h">Chunks par monde</div>
+                <div class="card-d">Comparaison des chunks chargés</div>
+              </div>
+            </div>
+            <div class="bar-list" id="m-world-bars"></div>
+          </div>
         </div>
-        <pre class="cfg">endpoint: "https://minework.onrender.com/api/ingest"
+
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Mondes</div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Monde</th>
+                  <th>Dimension</th>
+                  <th>Joueurs</th>
+                  <th>Chunks</th>
+                  <th>Entités</th>
+                  <th>Créatures</th>
+                  <th>Heure</th>
+                  <th>Météo</th>
+                  <th>PvP</th>
+                  <th>Difficulté</th>
+                </tr>
+              </thead>
+              <tbody id="m-worlds"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- JOUEURS & INVENTAIRES -->
+      <section id="view-players" class="view">
+        <div id="inv-panel" class="card" style="display:none;border-color:var(--line-hi);">
+          <div class="card-top">
+            <div>
+              <div class="card-h" id="inv-title">Inventaire & EnderChest</div>
+              <div class="card-d" id="inv-sub">Sélectionne un slot pour le modifier ou supprimer, ou ajoute un item.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn primary" id="inv-tab-main">Inventaire (41)</button>
+              <button type="button" class="btn" id="inv-tab-ec">EnderChest (27)</button>
+              <button type="button" class="btn" id="inv-close">Fermer</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+            <input type="text" id="inv-mat" placeholder="Material (ex: DIAMOND_SWORD)" style="width:230px;" />
+            <input type="number" id="inv-qty" min="1" max="64" value="1" style="width:90px;" />
+            <input type="number" id="inv-slot" min="-1" max="40" value="-1" style="width:110px;" title="-1 = premier slot libre" />
+            <button type="button" class="btn primary" id="inv-add-btn">Ajouter / Remplacer</button>
+            <button type="button" class="btn" id="inv-qty-btn">Changer Qté du slot</button>
+            <button type="button" class="btn danger" id="inv-del-btn">Supprimer slot</button>
+          </div>
+          <div id="inv-status" class="muted"></div>
+          <div id="inv-grid" class="inv-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Fiches Joueurs Complètes</div>
+              <div class="card-d">Clique sur « Inventaire / EC » sur un joueur pour inspecter et modifier son stuff</div>
+            </div>
+            <input type="text" id="p-search" placeholder="Filtrer pseudo, monde, IP..." style="width:260px;" />
+          </div>
+          <div id="p-cards" class="players-wrap"></div>
+        </div>
+      </section>
+
+      <!-- COMPTES & LIAISON -->
+      <section id="view-link" class="view">
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Session active</div>
+              <div class="card-d" id="link-session-info">Connecté au relais Render.</div>
+            </div>
+            <button type="button" class="btn danger" id="link-logout-btn">Déconnexion</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Relais WebSocket & API</div>
+              <div class="card-d">URL enregistrée dans votre navigateur</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="wss-in" value="wss://minework.onrender.com" style="flex:1;min-width:220px;" />
+            <button type="button" class="btn primary" id="wss-go">Reconnecter</button>
+            <button type="button" class="btn" id="demo-go">Mode démo</button>
+          </div>
+          <pre class="code">endpoint: "https://minework.onrender.com/api/ingest"
 server-name: "KronosPVP"
 interval-seconds: 5</pre>
-      </div>
-    </section>
-  </main>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <script>
-    const DEFAULT_WSS = 'wss://minework.onrender.com';
-    const KEY_WSS = 'minework_wss_url';
-    const KEY_HIST = 'minework_retention_hist_v2';
-    const KEY_THEME = 'minework_theme';
+    const DEF_WSS = 'wss://minework.onrender.com';
+    const K_WSS = 'minework_wss_url';
+    const K_HIST = 'minework_retention_hist_v2';
+    const K_THEME = 'minework_theme';
+    const K_TOKEN = 'minework_session_token';
+    const K_USER = 'minework_session_user';
+    const K_DEMO = 'minework_demo_mode';
 
-    let ws = null;
-    let reconnectTimer = null;
-    let demoTimer = null;
-    let lastPayload = null;
-    let lastRetention = null;
-    let activeRetMetric = 'retentionPct';
+    let ws = null, recTimer = null, demoTimer = null;
+    let lastData = null, lastRet = null, retMetric = 'retentionPct';
+    let selectedPlayerName = null, selectedContainer = 'INVENTORY', selectedSlot = -1;
+    const tpsHist = [], ramHist = [], MAX_P = 30;
+    const tip = document.getElementById('tip');
 
-    const tpsPoints = [];
-    const ramPoints = [];
-    const MAX_PTS = 30;
-    const tooltip = document.getElementById('chart-tooltip');
-
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem(KEY_THEME, theme);
-      document.getElementById('theme-toggle').textContent = theme === 'light' ? 'Mode Sombre' : 'Mode Clair';
-      if (lastPayload) renderAll(lastPayload, lastRetention);
+    function getApiBase(customUrl) {
+      const raw = (customUrl || document.getElementById('wss-in')?.value || document.getElementById('gate-wss')?.value || localStorage.getItem(K_WSS) || DEF_WSS).trim();
+      return raw.replace(/^wss:\/\//i, 'https://').replace(/^ws:\/\//i, 'http://').replace(/\/+$/, '');
     }
 
-    applyTheme(localStorage.getItem(KEY_THEME) || 'light');
-    document.getElementById('theme-toggle').addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme');
-      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    function setLocked(locked) {
+      document.body.classList.toggle('locked', locked);
+      const u = sessionStorage.getItem(K_USER) || '';
+      document.getElementById('h-account').textContent = u ? `Compte : ${u}` : 'Compte : -';
+      document.getElementById('side-user').textContent = u ? `Session : ${u}` : 'Session : non connecté';
+      document.getElementById('link-session-info').textContent = u ? `Connecté en tant que ${u}.` : 'Non connecté.';
+    }
+
+    function stopAllConnections() {
+      if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+      if (recTimer) { clearTimeout(recTimer); recTimer = null; }
+      if (ws) {
+        try {
+          ws.onclose = null;
+          ws.close();
+        } catch (_) {}
+        ws = null;
+      }
+    }
+
+    function logoutToGate(reasonText = '') {
+      stopAllConnections();
+      sessionStorage.removeItem(K_TOKEN);
+      sessionStorage.removeItem(K_USER);
+      sessionStorage.removeItem(K_DEMO);
+      setLocked(true);
+      const msg = document.getElementById('gate-msg');
+      msg.className = 'auth-msg muted';
+      msg.textContent = reasonText;
+    }
+
+    document.getElementById('gate-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('gate-user').value.trim();
+      const password = document.getElementById('gate-pass').value;
+      const wssUrl = (document.getElementById('gate-wss').value || DEF_WSS).trim();
+      const msg = document.getElementById('gate-msg');
+      const btn = document.getElementById('gate-submit');
+
+      if (!username || !password) {
+        msg.className = 'auth-msg err';
+        msg.textContent = 'Renseigne ton compte et ton mot de passe.';
+        return;
+      }
+
+      btn.disabled = true;
+      msg.className = 'auth-msg muted';
+      msg.textContent = 'Vérification auprès du relais Render...';
+
+      try {
+        const res = await fetch(`${getApiBase(wssUrl)}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+          msg.className = 'auth-msg err';
+          msg.textContent = data.error || 'Identifiants invalides.';
+          btn.disabled = false;
+          return;
+        }
+
+        localStorage.setItem(K_WSS, wssUrl);
+        document.getElementById('wss-in').value = wssUrl;
+        sessionStorage.setItem(K_TOKEN, data.token);
+        sessionStorage.setItem(K_USER, data.user || username);
+        sessionStorage.removeItem(K_DEMO);
+        document.getElementById('gate-pass').value = '';
+        msg.textContent = '';
+
+        setLocked(false);
+        connect(wssUrl);
+      } catch {
+        msg.className = 'auth-msg err';
+        msg.textContent = 'Impossible de joindre le relais pour vérifier la connexion.';
+      } finally {
+        btn.disabled = false;
+      }
     });
 
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+    document.getElementById('gate-demo-btn').addEventListener('click', () => {
+      const wssUrl = (document.getElementById('gate-wss').value || DEF_WSS).trim();
+      localStorage.setItem(K_WSS, wssUrl);
+      document.getElementById('wss-in').value = wssUrl;
+      sessionStorage.setItem(K_USER, 'DémoLocale');
+      sessionStorage.setItem(K_DEMO, '1');
+      document.getElementById('gate-msg').textContent = '';
+      setLocked(false);
+      startDemo();
+    });
+
+    async function handleLogout() {
+      const token = sessionStorage.getItem(K_TOKEN);
+      if (token) {
+        try {
+          await fetch(`${getApiBase()}/api/auth/logout`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` }
+          });
+        } catch (_) {}
+      }
+      logoutToGate('Déconnecté.');
+    }
+
+    document.getElementById('btn-logout').addEventListener('click', handleLogout);
+    document.getElementById('link-logout-btn').addEventListener('click', handleLogout);
+
+    async function sendInventoryAction(action) {
+      const status = document.getElementById('inv-status');
+      const token = sessionStorage.getItem(K_TOKEN);
+      if (!token) {
+        status.textContent = 'Session non authentifiée (mode démo ou token expiré).';
+        return;
+      }
+      if (!selectedPlayerName) {
+        status.textContent = 'Aucun joueur sélectionné.';
+        return;
+      }
+
+      const material = document.getElementById('inv-mat').value.trim().toUpperCase();
+      const amount = Number(document.getElementById('inv-qty').value || 1);
+      const slot = Number(document.getElementById('inv-slot').value);
+
+      if (action === 'ADD' && !material) {
+        status.textContent = 'Indique un Material Bukkit valide (ex: DIAMOND_SWORD).';
+        return;
+      }
+      if ((action === 'REMOVE' || action === 'SET_AMOUNT') && slot < 0) {
+        status.textContent = 'Clique d’abord sur un slot dans la grille.';
+        return;
+      }
+
+      status.textContent = 'Envoi de la commande au serveur...';
+      try {
+        const res = await fetch(`${getApiBase()}/api/actions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            player: selectedPlayerName,
+            container: selectedContainer,
+            action,
+            slot,
+            material,
+            amount
+          })
+        });
+        if (res.status === 401) {
+          logoutToGate('Session expirée. Reconnecte-toi.');
+          return;
+        }
+        const data = await res.json();
+        if (!res.ok) {
+          status.textContent = data.error || 'Action refusée.';
+          return;
+        }
+        status.textContent = `Commande envoyée (${action} sur ${selectedPlayerName}). Mise à jour sous 2-5s.`;
+      } catch {
+        status.textContent = 'Erreur réseau lors de l’envoi de la commande.';
+      }
+    }
+
+    document.getElementById('inv-add-btn').addEventListener('click', () => sendInventoryAction('ADD'));
+    document.getElementById('inv-qty-btn').addEventListener('click', () => sendInventoryAction('SET_AMOUNT'));
+    document.getElementById('inv-del-btn').addEventListener('click', () => sendInventoryAction('REMOVE'));
+    document.getElementById('inv-close').addEventListener('click', () => {
+      selectedPlayerName = null;
+      document.getElementById('inv-panel').style.display = 'none';
+    });
+    document.getElementById('inv-tab-main').addEventListener('click', () => {
+      selectedContainer = 'INVENTORY';
+      selectedSlot = -1;
+      document.getElementById('inv-slot').value = '-1';
+      document.getElementById('inv-tab-main').classList.add('primary');
+      document.getElementById('inv-tab-ec').classList.remove('primary');
+      renderInventoryPanel();
+    });
+    document.getElementById('inv-tab-ec').addEventListener('click', () => {
+      selectedContainer = 'ENDER_CHEST';
+      selectedSlot = -1;
+      document.getElementById('inv-slot').value = '-1';
+      document.getElementById('inv-tab-ec').classList.add('primary');
+      document.getElementById('inv-tab-main').classList.remove('primary');
+      renderInventoryPanel();
+    });
+
+    function openPlayerInventory(playerName) {
+      selectedPlayerName = playerName;
+      selectedContainer = 'INVENTORY';
+      selectedSlot = -1;
+      document.getElementById('inv-slot').value = '-1';
+      document.getElementById('inv-tab-main').classList.add('primary');
+      document.getElementById('inv-tab-ec').classList.remove('primary');
+      document.getElementById('inv-panel').style.display = 'block';
+      document.getElementById('inv-status').textContent = '';
+      renderInventoryPanel();
+      document.getElementById('inv-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function renderInventoryPanel() {
+      if (!selectedPlayerName || !lastData) return;
+      const p = (lastData.players || []).find((x) => x.name === selectedPlayerName);
+      if (!p) {
+        document.getElementById('inv-title').textContent = `${selectedPlayerName} (hors ligne)`;
+        document.getElementById('inv-grid').innerHTML = '';
+        return;
+      }
+
+      const isEc = selectedContainer === 'ENDER_CHEST';
+      const items = isEc ? (p.enderChest || []) : (p.inventory || []);
+      const maxSlots = isEc ? 27 : 41;
+      document.getElementById('inv-title').textContent = `${isEc ? 'EnderChest' : 'Inventaire'} de ${p.name}`;
+
+      const bySlot = new Map(items.map((it) => [Number(it.slot), it]));
+      let html = '';
+      for (let s = 0; s < maxSlots; s++) {
+        const it = bySlot.get(s);
+        const empty = !it || it.empty;
+        const labelSlot = !isEc && s >= 36 ? (s === 36 ? 'BOTTES' : s === 37 ? 'JAMB.' : s === 38 ? 'PLASTR.' : s === 39 ? 'CASQUE' : 'OFFHAND') : `#${s}`;
+        const sel = selectedSlot === s ? ' selected' : '';
+        html += `
+          <div class="slot-box${empty ? ' empty' : ''}${sel}" data-slot="${s}">
+            <div class="slot-id">${labelSlot}</div>
+            <div class="slot-mat">${empty ? 'VIDE' : esc(it.material)}</div>
+            <div class="slot-qty">${empty ? '' : 'x' + Number(it.amount || 1)}</div>
+          </div>
+        `;
+      }
+      const grid = document.getElementById('inv-grid');
+      grid.innerHTML = html;
+
+      grid.querySelectorAll('.slot-box').forEach((box) => {
+        box.addEventListener('click', () => {
+          selectedSlot = Number(box.dataset.slot);
+          document.getElementById('inv-slot').value = String(selectedSlot);
+          const it = bySlot.get(selectedSlot);
+          if (it && !it.empty) {
+            document.getElementById('inv-mat').value = it.material || '';
+            document.getElementById('inv-qty').value = String(it.amount || 1);
+          }
+          renderInventoryPanel();
+        });
+      });
+    }
+
+    function setTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem(K_THEME, t);
+      const label = t === 'light' ? 'Mode Sombre' : 'Mode Clair';
+      document.getElementById('theme-btn').textContent = label;
+      document.getElementById('gate-theme-btn').textContent = label;
+      if (lastData) render(lastData, lastRet);
+    }
+
+    setTheme(localStorage.getItem(K_THEME) || 'light');
+    document.getElementById('theme-btn').addEventListener('click', () => {
+      setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+    document.getElementById('gate-theme-btn').addEventListener('click', () => {
+      setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    document.querySelectorAll('.nav-item').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach((x) => x.classList.remove('active'));
+        document.querySelectorAll('.view').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        document.getElementById('view-' + b.dataset.view).classList.add('active');
       });
     });
 
-    document.querySelectorAll('#ret-metric-switch .seg-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#ret-metric-switch .seg-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeRetMetric = btn.dataset.metric;
-        if (lastRetention) renderRetentionBars('retention-detail-bars', lastRetention, activeRetMetric);
+    document.querySelectorAll('#ret-seg button').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#ret-seg button').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        retMetric = b.dataset.m;
+        if (lastRet) drawRetGraph('plot-ret-detail', lastRet, retMetric);
       });
     });
 
     function esc(v) {
-      return String(v ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+      return String(v ?? '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
     }
-
     function fmt(n) { return Number(n ?? 0).toLocaleString('fr-FR'); }
-
-    function fmtUptime(sec) {
+    function fmtUp(sec) {
       const s = Number(sec || 0);
-      const d = Math.floor(s / 86400);
-      const h = Math.floor((s % 86400) / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const r = s % 60;
+      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
       return d > 0 ? `${d}j ${h}h ${m}m` : `${h}h ${m}m ${r}s`;
     }
 
-    function setConn(live, label) {
-      document.getElementById('side-dot').classList.toggle('live', live);
-      document.getElementById('top-dot').classList.toggle('live', live);
-      document.getElementById('side-status').textContent = label;
-      document.getElementById('top-status').textContent = label;
+    function setConn(on, txt) {
+      document.getElementById('side-led').classList.toggle('on', on);
+      document.getElementById('top-led').classList.toggle('on', on);
+      document.getElementById('side-conn').textContent = txt;
+      document.getElementById('top-conn').textContent = txt;
     }
 
-    function attachTooltips(svg) {
-      svg.querySelectorAll('[data-tip]').forEach((el) => {
+    function bindTips(svg) {
+      svg.querySelectorAll('[data-t]').forEach((el) => {
         el.style.cursor = 'crosshair';
         el.addEventListener('mousemove', (e) => {
-          tooltip.style.display = 'block';
-          tooltip.textContent = el.getAttribute('data-tip');
-          tooltip.style.left = `${e.clientX + 12}px`;
-          tooltip.style.top = `${e.clientY - 28}px`;
+          tip.style.display = 'block';
+          tip.textContent = el.getAttribute('data-t');
+          tip.style.left = `${e.clientX + 12}px`;
+          tip.style.top = `${e.clientY - 26}px`;
         });
-        el.addEventListener('mouseleave', () => {
-          tooltip.style.display = 'none';
-        });
+        el.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
       });
     }
 
-    function drawCleanLine(svgId, series, minV, maxV, strokeHex, unit) {
+    function drawLine(svgId, arr, minV, maxV, col, unit) {
       const svg = document.getElementById(svgId);
-      if (!svg || !series.length) return;
+      if (!svg || !arr.length) return;
+      const W = 520, H = 185, L = 44, R = W - 14, T = 14, B = H - 24;
+      const pw = R - L, ph = B - T, span = Math.max(0.01, maxV - minV);
 
-      const W = 520, H = 170;
-      const left = 42, right = W - 14, top = 14, bottom = H - 24;
-      const plotW = right - left;
-      const plotH = bottom - top;
-      const span = Math.max(0.01, maxV - minV);
-
-      const gridLines = [0, 0.5, 1].map((t) => {
-        const y = bottom - t * plotH;
-        const val = (minV + t * span).toFixed(unit === ' TPS' ? 1 : 0);
+      const grid = [0, 0.5, 1].map((g) => {
+        const y = B - g * ph;
+        const lbl = (minV + g * span).toFixed(unit.includes('TPS') ? 1 : 0);
         return `
-          <line x1="${left}" y1="${y.toFixed(1)}" x2="${right}" y2="${y.toFixed(1)}" stroke="var(--grid)" stroke-width="1"/>
-          <text x="${left - 7}" y="${(y + 4).toFixed(1)}" fill="var(--sub)" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">${val}</text>
+          <line x1="${L}" y1="${y.toFixed(1)}" x2="${R}" y2="${y.toFixed(1)}" stroke="var(--grid)" stroke-width="1"/>
+          <text x="${L - 7}" y="${(y + 4).toFixed(1)}" fill="var(--dim)" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">${lbl}</text>
         `;
       }).join('');
 
-      const pts = series.map((item, idx) => {
-        const x = series.length === 1
-          ? left + plotW / 2
-          : left + (idx / (series.length - 1)) * plotW;
-        const norm = Math.max(0, Math.min(1, (item.val - minV) / span));
-        const y = bottom - norm * plotH;
-        return { x, y, val: item.val, time: item.time };
+      const pts = arr.map((item, i) => {
+        const x = arr.length === 1 ? L + pw / 2 : L + (i / (arr.length - 1)) * pw;
+        const n = Math.max(0, Math.min(1, (item.v - minV) / span));
+        const y = B - n * ph;
+        return { x, y, v: item.v, t: item.t };
       });
 
-      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-      const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${bottom} L ${pts[0].x.toFixed(1)} ${bottom} Z`;
+      const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const dots = pts.map((p) =>
+        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="${col}" data-t="${esc(p.v.toFixed(unit.includes('TPS') ? 2 : 0) + unit + ' • ' + p.t)}"/>`
+      ).join('');
 
-      const dots = pts.map((p) => {
-        const tip = `${p.val.toFixed(unit === ' TPS' ? 2 : 0)}${unit} • ${p.time}`;
-        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="${strokeHex}" data-tip="${esc(tip)}"/>`;
+      svg.innerHTML = `
+        ${grid}
+        <path d="${d}" fill="none" stroke="${col}" stroke-width="2.1" stroke-linecap="round"/>
+        ${dots}
+        <text x="${L}" y="${H - 5}" fill="var(--dim)" font-size="10" font-family="JetBrains Mono, monospace">${esc(pts[0].t)}</text>
+        <text x="${R}" y="${H - 5}" fill="var(--dim)" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">${esc(pts[pts.length - 1].t)}</text>
+      `;
+      bindTips(svg);
+    }
+
+    function drawRetGraph(svgId, ret, metric) {
+      const svg = document.getElementById(svgId);
+      if (!svg || !ret) return;
+      const keys = ['1h', '24h', '7d', '30d'];
+      const rows = keys.map((k) => ret[k] || { label: k, [metric]: 0 });
+      const vals = rows.map((r) => Number(r[metric] ?? 0));
+      const maxV = metric === 'retentionPct' ? 100 : Math.max(1, ...vals);
+
+      const W = 680, H = 225, L = 50, R = W - 24, T = 18, B = H - 30;
+      const pw = R - L, ph = B - T;
+      const suf = metric === 'retentionPct' ? '%' : '';
+
+      const yGrid = [0, 0.25, 0.5, 0.75, 1].map((g) => {
+        const y = B - g * ph;
+        const lbl = Math.round(g * maxV);
+        return `
+          <line x1="${L}" y1="${y.toFixed(1)}" x2="${R}" y2="${y.toFixed(1)}" stroke="var(--grid)" stroke-width="1"/>
+          <text x="${L - 8}" y="${(y + 4).toFixed(1)}" fill="var(--dim)" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">${fmt(lbl)}${suf}</text>
+        `;
       }).join('');
 
-      const firstLbl = pts[0].time;
-      const lastLbl = pts[pts.length - 1].time;
+      const pts = rows.map((r, i) => {
+        const x = L + (i / (rows.length - 1)) * pw;
+        const v = Number(r[metric] ?? 0);
+        const y = B - Math.max(0, Math.min(1, v / maxV)) * ph;
+        return { x, y, v, label: r.label };
+      });
+
+      const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaD = `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${B} L ${pts[0].x.toFixed(1)} ${B} Z`;
+
+      const nodes = pts.map((p) => `
+        <line x1="${p.x.toFixed(1)}" y1="${T}" x2="${p.x.toFixed(1)}" y2="${B}" stroke="var(--grid)" stroke-dasharray="3 3" stroke-width="1"/>
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="var(--amber)" stroke="var(--card)" stroke-width="1.5" data-t="${esc(p.label + ' : ' + fmt(p.v) + suf)}"/>
+        <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" fill="var(--text)" font-size="10.5" font-family="JetBrains Mono, monospace" text-anchor="middle">${fmt(p.v)}${suf}</text>
+        <text x="${p.x.toFixed(1)}" y="${H - 9}" fill="var(--muted)" font-size="11" font-family="Inter, sans-serif" text-anchor="middle">${esc(p.label)}</text>
+      `).join('');
 
       svg.innerHTML = `
         <defs>
-          <linearGradient id="fill-${svgId}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${strokeHex}" stop-opacity="0.22"/>
-            <stop offset="100%" stop-color="${strokeHex}" stop-opacity="0.01"/>
+          <linearGradient id="ret-grad-${svgId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--amber)" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="var(--amber)" stop-opacity="0.01"/>
           </linearGradient>
         </defs>
-        ${gridLines}
-        <path d="${areaPath}" fill="url(#fill-${svgId})"/>
-        <path d="${linePath}" fill="none" stroke="${strokeHex}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        ${dots}
-        <text x="${left}" y="${H - 5}" fill="var(--sub)" font-size="10" font-family="JetBrains Mono, monospace">${esc(firstLbl)}</text>
-        <text x="${right}" y="${H - 5}" fill="var(--sub)" font-size="10" font-family="JetBrains Mono, monospace" text-anchor="end">${esc(lastLbl)}</text>
+        ${yGrid}
+        <path d="${areaD}" fill="url(#ret-grad-${svgId})"/>
+        <path d="${lineD}" fill="none" stroke="var(--amber)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        ${nodes}
       `;
-      attachTooltips(svg);
+      bindTips(svg);
     }
 
-    function drawPlayerBars(svgId, players, field, colorHex, suffix) {
+    function drawHBar(svgId, players, field, col, suf) {
       const svg = document.getElementById(svgId);
       if (!svg) return;
       const list = (players || []).slice(0, 5);
       if (!list.length) {
-        svg.innerHTML = `<text x="260" y="90" fill="var(--sub)" font-size="12" font-family="Inter, sans-serif" text-anchor="middle">Aucun joueur connecté</text>`;
+        svg.innerHTML = `<text x="260" y="95" fill="var(--dim)" font-size="12" font-family="Inter, sans-serif" text-anchor="middle">Aucun joueur connecté</text>`;
         return;
       }
-
-      const maxVal = Math.max(1, ...list.map((p) => Number(p[field] ?? 0)));
-      const left = 115, right = 455, top = 14, rowH = 28;
-      const barMax = right - left;
-
-      svg.innerHTML = list.map((p, idx) => {
+      const maxV = Math.max(1, ...list.map((p) => Number(p[field] ?? 0)));
+      const L = 110, R = 455, bMax = R - L;
+      svg.innerHTML = list.map((p, i) => {
         const v = Number(p[field] ?? 0);
-        const bw = Math.max(4, (v / maxVal) * barMax);
-        const y = top + idx * rowH;
-        const tip = `${p.name} : ${fmt(v)}${suffix}`;
+        const bw = Math.max(3, (v / maxV) * bMax);
+        const y = 14 + i * 31;
         return `
-          <text x="${left - 10}" y="${y + 14}" fill="var(--text)" font-size="11" font-family="JetBrains Mono, monospace" text-anchor="end">${esc(p.name)}</text>
-          <rect x="${left}" y="${y + 3}" width="${barMax}" height="15" rx="4" fill="var(--panel)" stroke="var(--border)"/>
-          <rect x="${left}" y="${y + 3}" width="${bw.toFixed(1)}" height="15" rx="4" fill="${colorHex}" data-tip="${esc(tip)}"/>
-          <text x="${right + 8}" y="${y + 14}" fill="var(--muted)" font-size="11" font-family="JetBrains Mono, monospace">${fmt(v)}${suffix}</text>
+          <text x="${L - 8}" y="${y + 13}" fill="var(--text)" font-size="11" font-family="JetBrains Mono, monospace" text-anchor="end">${esc(p.name)}</text>
+          <rect x="${L}" y="${y + 3}" width="${bMax}" height="15" rx="3" fill="var(--card)" stroke="var(--line)"/>
+          <rect x="${L}" y="${y + 3}" width="${bw.toFixed(1)}" height="15" rx="3" fill="${col}" data-t="${esc(p.name + ' : ' + fmt(v) + suf)}"/>
+          <text x="${R + 7}" y="${y + 13}" fill="var(--muted)" font-size="11" font-family="JetBrains Mono, monospace">${fmt(v)}${suf}</text>
         `;
       }).join('');
-      attachTooltips(svg);
+      bindTips(svg);
     }
 
-    function renderRetentionBars(boxId, ret, metric) {
-      const box = document.getElementById(boxId);
-      if (!box || !ret) return;
-      const order = [
-        { key: '1h', color: 'var(--accent)' },
-        { key: '24h', color: 'var(--sky)' },
-        { key: '7d', color: 'var(--good)' },
-        { key: '30d', color: 'var(--violet)' }
-      ];
-      const maxVal = Math.max(1, ...order.map((o) => Number(ret[o.key]?.[metric] ?? 0)));
-
-      box.innerHTML = order.map((o) => {
-        const r = ret[o.key] || { label: o.key, [metric]: 0 };
-        const val = Number(r[metric] ?? 0);
-        const pct = metric === 'retentionPct'
-          ? Math.max(0, Math.min(100, val))
-          : Math.max(0, Math.min(100, Math.round((val / maxVal) * 100)));
-        const suffix = metric === 'retentionPct' ? '%' : '';
-        return `
-          <div class="ret-row">
-            <div class="ret-row-top">
-              <span>${esc(r.label)}</span>
-              <span class="mono">${fmt(val)}${suffix}</span>
-            </div>
-            <div class="ret-track">
-              <div class="ret-fill" style="width:${pct}%;background:${o.color};"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderWorldsBars(worlds) {
-      const box = document.getElementById('worlds-bars-box');
-      if (!box) return;
-      const list = Array.isArray(worlds) ? worlds : [];
-      if (!list.length) {
-        box.innerHTML = '<span class="muted">Aucun monde chargé.</span>';
-        return;
-      }
-      const maxC = Math.max(1, ...list.map((w) => Number(w.chunks ?? 0)));
-      box.innerHTML = list.slice(0, 5).map((w) => {
-        const c = Number(w.chunks ?? 0);
-        const pct = Math.max(0, Math.min(100, Math.round((c / maxC) * 100)));
-        return `
-          <div class="ret-row">
-            <div class="ret-row-top">
-              <span class="mono">${esc(w.name)} <span class="muted">(${fmt(w.entities)} entités)</span></span>
-              <span class="mono">${fmt(c)} chunks</span>
-            </div>
-            <div class="ret-track">
-              <div class="ret-fill" style="width:${pct}%;background:var(--accent);"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function localRetention(data) {
-      const now = Date.now();
-      const maxAge = 30 * 24 * 3600 * 1000;
+    function localRet(data) {
+      const now = Date.now(), maxAge = 30 * 24 * 3600 * 1000;
       let hist = [];
-      try { hist = JSON.parse(localStorage.getItem(KEY_HIST) || '[]'); } catch (_) {}
+      try { hist = JSON.parse(localStorage.getItem(K_HIST) || '[]'); } catch (_) {}
       if (!Array.isArray(hist)) hist = [];
       hist = hist.filter((x) => now - x.ts <= maxAge);
-
       const players = Array.isArray(data.players) ? data.players : [];
       const last = hist[hist.length - 1];
       if (!last || now - last.ts >= 60_000) {
@@ -1075,9 +1414,8 @@ interval-seconds: 5</pre>
           totalBlocksBroken: Number(data.totalBlocksBroken ?? 0),
           names: players.map((p) => p.name).filter(Boolean)
         });
-        try { localStorage.setItem(KEY_HIST, JSON.stringify(hist)); } catch (_) {}
+        try { localStorage.setItem(K_HIST, JSON.stringify(hist)); } catch (_) {}
       }
-
       const defs = [
         { k: '1h', label: '1 heure', ms: 3600_000 },
         { k: '24h', label: '24 heures', ms: 86400_000 },
@@ -1113,41 +1451,65 @@ interval-seconds: 5</pre>
       return out;
     }
 
-    function renderStatsPage(players) {
+    function renderStatsPage(data, players) {
       const list = Array.isArray(players) ? players : [];
       const pvpKills = list.reduce((a, p) => a + Number(p.playerKills ?? 0), 0);
       const mobKills = list.reduce((a, p) => a + Number(p.mobKills ?? 0), 0);
       const deaths = list.reduce((a, p) => a + Number(p.deaths ?? 0), 0);
-      const walkKm = list.reduce((a, p) => a + Number(p.walkKm ?? 0), 0);
+      const totalDist = list.reduce((a, p) => a + Number(p.totalDistKm ?? p.walkKm ?? 0), 0);
+      const walkDist = list.reduce((a, p) => a + Number(p.walkKm ?? 0), 0);
+      const elytraDist = list.reduce((a, p) => a + Number(p.elytraKm ?? 0), 0);
+      const boatDist = list.reduce((a, p) => a + Number(p.boatKm ?? 0), 0);
+      const swimDist = list.reduce((a, p) => a + Number(p.swimKm ?? 0), 0);
+      const flyDist = list.reduce((a, p) => a + Number(p.flyKm ?? 0), 0);
+      const horseDist = list.reduce((a, p) => a + Number(p.horseKm ?? 0), 0);
       const jumps = list.reduce((a, p) => a + Number(p.jumps ?? 0), 0);
       const playMin = list.reduce((a, p) => a + Number(p.playtimeMinutes ?? 0), 0);
       const dmgDealt = list.reduce((a, p) => a + Number(p.damageDealt ?? 0), 0);
       const dmgTaken = list.reduce((a, p) => a + Number(p.damageTaken ?? 0), 0);
+      const fish = list.reduce((a, p) => a + Number(p.fishCaught ?? 0), 0);
+      const breed = list.reduce((a, p) => a + Number(p.animalsBred ?? 0), 0);
+      const chests = list.reduce((a, p) => a + Number(p.chestsOpened ?? 0) + Number(p.barrelsOpened ?? 0) + Number(p.enderChestsOpened ?? 0), 0);
       const kdr = deaths > 0 ? (pvpKills / deaths).toFixed(2) : pvpKills.toFixed(2);
 
-      document.getElementById('st-pvp-kills').textContent = fmt(pvpKills);
-      document.getElementById('st-deaths').textContent = `Morts : ${fmt(deaths)}`;
-      document.getElementById('st-kdr').textContent = `KDR ${kdr}`;
-      document.getElementById('st-mob-kills').textContent = fmt(mobKills);
-      document.getElementById('st-jumps').textContent = `Sauts : ${fmt(jumps)}`;
-      document.getElementById('st-walk-km').textContent = `${walkKm.toFixed(2)} km`;
-      document.getElementById('st-playtime').textContent = `Temps jeu : ${fmt(playMin)} min`;
-      document.getElementById('st-dmg-dealt').textContent = fmt(dmgDealt);
-      document.getElementById('st-dmg-taken').textContent = `Subis : ${fmt(dmgTaken)}`;
+      document.getElementById('s-pvp').textContent = fmt(pvpKills);
+      document.getElementById('s-deaths').textContent = `Morts : ${fmt(deaths)}`;
+      document.getElementById('s-kdr').textContent = `KDR ${kdr}`;
+      document.getElementById('s-mobs').textContent = fmt(mobKills);
+      document.getElementById('s-jumps').textContent = `Sauts : ${fmt(jumps)}`;
+      document.getElementById('s-dist').textContent = `${totalDist.toFixed(2)} km`;
+      document.getElementById('s-play').textContent = `Temps : ${fmt(playMin)} min`;
+      document.getElementById('s-dmg-out').textContent = fmt(dmgDealt);
+      document.getElementById('s-dmg-in').textContent = `Subis : ${fmt(dmgTaken)}`;
+      document.getElementById('s-fish').textContent = fmt(fish);
+      document.getElementById('s-breed').textContent = `Repro : ${fmt(breed)}`;
+      document.getElementById('s-containers').textContent = `${fmt(chests)} conteneurs`;
 
-      drawPlayerBars('svg-stats-blocks', list, 'blocksBroken', '#d97706', '');
-      drawPlayerBars('svg-stats-ping', list, 'ping', '#0284c7', ' ms');
+      const t1 = Number(data.tps ?? 20).toFixed(1);
+      const t5 = Number(data.tps5m ?? data.tps ?? 20).toFixed(1);
+      const t15 = Number(data.tps15m ?? data.tps ?? 20).toFixed(1);
+      document.getElementById('s-tps-multi').textContent = `${t1} / ${t5} / ${t15}`;
+      document.getElementById('s-os-load').textContent = `${Number(data.activeThreads ?? 0)} th • ${Number(data.loadAvg ?? 0).toFixed(2)}`;
+      document.getElementById('s-cores').textContent = `${Number(data.processors ?? 0)} cœurs`;
+      document.getElementById('s-plugins').textContent = `${Number(data.pluginCount ?? 0)} plugins`;
+      document.getElementById('s-dist-walk').textContent = `Marche ${walkDist.toFixed(1)} • Ely ${elytraDist.toFixed(1)} • Bat ${boatDist.toFixed(1)}`;
+      document.getElementById('s-dist-sub').textContent = `Nage ${swimDist.toFixed(1)} • Vol ${flyDist.toFixed(1)} • Cheval ${horseDist.toFixed(1)}`;
+      document.getElementById('s-vd-sd').textContent = `VD ${Number(data.viewDist ?? 0)} / SD ${Number(data.simDist ?? 0)}`;
+      document.getElementById('s-mode').textContent = `Online: ${data.onlineMode ? 'Oui' : 'Non'} • WL: ${data.whitelist ? 'Oui' : 'Non'}`;
 
-      const sortKey = document.getElementById('stats-sort').value;
+      drawHBar('plot-s-blocks', list, 'blocksBroken', 'var(--amber)', '');
+      drawHBar('plot-s-ping', list, 'ping', 'var(--blue)', ' ms');
+
+      const sortKey = document.getElementById('s-sort').value;
       const sorted = [...list].sort((a, b) => {
         const va = Number(a[sortKey] ?? 0);
         const vb = Number(b[sortKey] ?? 0);
         return sortKey === 'ping' ? va - vb : vb - va;
       });
 
-      const tbody = document.getElementById('stats-leaderboard-body');
+      const tbody = document.getElementById('s-table');
       if (!sorted.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="muted">Aucun joueur connecté.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" class="muted">Aucun joueur connecté.</td></tr>';
         return;
       }
 
@@ -1155,14 +1517,17 @@ interval-seconds: 5</pre>
         const k = Number(p.playerKills ?? 0);
         const d = Number(p.deaths ?? 0);
         const ratio = d > 0 ? (k / d).toFixed(2) : k.toFixed(2);
+        const pCont = Number(p.chestsOpened ?? 0) + Number(p.barrelsOpened ?? 0) + Number(p.enderChestsOpened ?? 0);
         return `
           <tr>
             <td><strong>${esc(p.name)}</strong></td>
             <td class="mono">${fmt(p.blocksBroken)}</td>
             <td class="mono">${k} / ${d}</td>
-            <td class="mono"><span class="tag good">${ratio}</span></td>
+            <td class="mono"><span class="badge ok">${ratio}</span></td>
             <td class="mono">${fmt(p.mobKills)}</td>
-            <td class="mono">${Number(p.walkKm ?? 0).toFixed(2)} km</td>
+            <td class="mono">${Number(p.totalDistKm ?? p.walkKm ?? 0).toFixed(2)} km</td>
+            <td class="mono">${fmt(p.damageDealt)} / ${fmt(p.damageTaken)}</td>
+            <td class="mono">${fmt(p.fishCaught)} / ${fmt(p.animalsBred)} (${pCont})</td>
             <td class="mono">${fmt(p.playtimeMinutes)} min</td>
             <td class="mono">${Number(p.ping ?? 0)} ms</td>
           </tr>
@@ -1178,9 +1543,9 @@ interval-seconds: 5</pre>
         String(p.world || '').toLowerCase().includes(q) ||
         String(p.ip || '').toLowerCase().includes(q)
       );
-      document.getElementById('nav-players-count').textContent = String((players || []).length);
+      document.getElementById('nav-p-count').textContent = String((players || []).length);
 
-      const box = document.getElementById('players-container');
+      const box = document.getElementById('p-cards');
       if (!list.length) {
         box.innerHTML = '<p class="muted">Aucun joueur connecté correspondant.</p>';
         return;
@@ -1197,158 +1562,191 @@ interval-seconds: 5</pre>
         const kdr = deaths > 0 ? (kills / deaths).toFixed(2) : kills.toFixed(2);
 
         return `
-          <div class="p-card">
-            <div class="p-top">
-              <div class="p-id">
-                <img class="p-ava" src="https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/44" alt="" />
+          <div class="pc">
+            <div class="pc-top">
+              <div class="pc-who">
+                <img class="pc-head" src="https://mc-heads.net/avatar/${encodeURIComponent(p.name)}/40" alt="" />
                 <div>
-                  <div class="p-name">${esc(p.name)}</div>
-                  <div class="p-uuid">${esc(p.uuid || '')}</div>
+                  <div class="pc-name">${esc(p.name)}</div>
+                  <div class="pc-uuid">${esc(p.uuid || '')}</div>
                 </div>
               </div>
-              <span class="tag good">${Number(p.ping ?? 0)} ms</span>
-            </div>
-
-            <div class="p-badges">
-              ${p.op ? '<span class="tag op">OP</span>' : '<span class="tag">JOUEUR</span>'}
-              <span class="tag sky">${esc(p.gamemode || 'SURVIVAL')}</span>
-              <span class="tag">${esc(p.world || 'world')}</span>
-              ${p.flying ? '<span class="tag warn">VOL</span>' : ''}
-              ${p.sprinting ? '<span class="tag good">SPRINT</span>' : ''}
-            </div>
-
-            <div class="p-vitals">
-              <div>
-                <div class="v-lbl"><span>Vie</span><span class="mono">${hp.toFixed(1)}/${maxHp.toFixed(0)}</span></div>
-                <div class="bar"><div class="bar-fill hp" style="width:${hpPct}%"></div></div>
-              </div>
-              <div>
-                <div class="v-lbl"><span>Faim (Sat ${Number(p.saturation ?? 0).toFixed(1)})</span><span class="mono">${food}/20</span></div>
-                <div class="bar"><div class="bar-fill food" style="width:${foodPct}%"></div></div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button type="button" class="btn primary" data-open-inv="${esc(p.name)}">Inventaire / EC</button>
+                <span class="badge ok">${Number(p.ping ?? 0)} ms</span>
               </div>
             </div>
 
-            <div class="p-stats">
-              <div class="s-box"><span>Coords</span><span>${esc(p.coords || '0, 0, 0')}</span></div>
-              <div class="s-box"><span>XP / Niv.</span><span>Niv. ${Number(p.xpLevel ?? 0)} (${Number(p.xpPct ?? 0)}%)</span></div>
-              <div class="s-box"><span>Blocs cassés</span><span>${fmt(p.blocksBroken)}</span></div>
-              <div class="s-box"><span>Distance</span><span>${Number(p.walkKm ?? 0).toFixed(2)} km</span></div>
-              <div class="s-box"><span>Kills / Morts</span><span>${kills}/${deaths} (${kdr})</span></div>
-              <div class="s-box"><span>Mobs / Sauts</span><span>${fmt(p.mobKills)} / ${fmt(p.jumps)}</span></div>
-              <div class="s-box"><span>Temps de jeu</span><span>${fmt(p.playtimeMinutes)} min</span></div>
-              <div class="s-box"><span>Main / IP</span><span>${esc(p.hand || 'AIR')} • ${esc(p.ip || '-')}</span></div>
+            <div class="pc-tags">
+              ${p.op ? '<span class="badge amber">OP</span>' : '<span class="badge">JOUEUR</span>'}
+              <span class="badge blue">${esc(p.gamemode || 'SURVIVAL')}</span>
+              <span class="badge">${esc(p.world || 'world')}</span>
+              ${p.flying ? '<span class="badge warn">VOL</span>' : ''}
+              ${p.sprinting ? '<span class="badge ok">SPRINT</span>' : ''}
+              ${p.sneaking ? '<span class="badge">SNEAK</span>' : ''}
+              ${p.swimming ? '<span class="badge blue">NAGE</span>' : ''}
+              ${p.gliding ? '<span class="badge amber">ELYTRA</span>' : ''}
+              ${p.sleeping ? '<span class="badge">LIT</span>' : ''}
+              ${p.invisible ? '<span class="badge">INVISIBLE</span>' : ''}
+              ${p.onFire ? '<span class="badge err">EN FEU</span>' : ''}
+            </div>
+
+            <div class="pc-bars">
+              <div>
+                <div class="pc-b-lbl"><span>Vie (+${Number(p.absorption ?? 0).toFixed(1)} abs)</span><span class="mono">${hp.toFixed(1)}/${maxHp.toFixed(0)}</span></div>
+                <div class="meter"><div class="meter-fill err" style="width:${hpPct}%"></div></div>
+              </div>
+              <div>
+                <div class="pc-b-lbl"><span>Faim (Sat ${Number(p.saturation ?? 0).toFixed(1)})</span><span class="mono">${food}/20</span></div>
+                <div class="meter"><div class="meter-fill warn" style="width:${foodPct}%"></div></div>
+              </div>
+            </div>
+
+            <div class="pc-kv">
+              <div class="kv"><span>Coords</span><span>${esc(p.coords || '0, 0, 0')}</span></div>
+              <div class="kv"><span>XP / Total</span><span>Niv.${Number(p.xpLevel ?? 0)} (${fmt(p.totalXp)})</span></div>
+              <div class="kv"><span>Blocs cassés</span><span>${fmt(p.blocksBroken)}</span></div>
+              <div class="kv"><span>Distance tot.</span><span>${Number(p.totalDistKm ?? p.walkKm ?? 0).toFixed(2)} km</span></div>
+              <div class="kv"><span>Kills / Morts</span><span>${kills}/${deaths} (${kdr})</span></div>
+              <div class="kv"><span>Mobs / Sauts</span><span>${fmt(p.mobKills)} / ${fmt(p.jumps)}</span></div>
+              <div class="kv"><span>Dégâts +/-</span><span>${fmt(p.damageDealt)} / ${fmt(p.damageTaken)}</span></div>
+              <div class="kv"><span>Pêche / Repro</span><span>${fmt(p.fishCaught)} / ${fmt(p.animalsBred)}</span></div>
+              <div class="kv"><span>Coffres / EC</span><span>${fmt(p.chestsOpened)} / ${fmt(p.enderChestsOpened)}</span></div>
+              <div class="kv"><span>Air / Épuis.</span><span>${Number(p.airSec ?? 15)}s / ${Number(p.exhaustion ?? 0).toFixed(2)}</span></div>
+              <div class="kv"><span>Depuis mort/lit</span><span>${fmt(p.timeSinceDeathMin)}m / ${fmt(p.timeSinceRestMin)}m</span></div>
+              <div class="kv"><span>Temps jeu</span><span>${fmt(p.playtimeMinutes)} min</span></div>
+              <div class="kv"><span>Main / Off</span><span>${esc(p.hand || 'AIR')} / ${esc(p.offhand || 'AIR')}</span></div>
+              <div class="kv"><span>Véhicule / IP</span><span>${esc(p.vehicle || 'AUCUN')} • ${esc(p.ip || '-')}</span></div>
             </div>
           </div>
         `;
       }).join('');
+
+      box.querySelectorAll('[data-open-inv]').forEach((btn) => {
+        btn.addEventListener('click', () => openPlayerInventory(btn.getAttribute('data-open-inv')));
+      });
     }
 
-    function renderAll(data, retFromServer) {
+    function render(data, retFromServer) {
       if (!data) return;
-      lastPayload = data;
-      const ret = retFromServer || localRetention(data);
-      lastRetention = ret;
+      lastData = data;
+      const ret = retFromServer || localRet(data);
+      lastRet = ret;
 
       const timeStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      document.getElementById('page-title').textContent = `Supervision — ${data.serverName || 'KronosPVP'}`;
-      document.getElementById('badge-server').textContent = (data.serverName || 'KRONOSPVP').toUpperCase();
-      document.getElementById('badge-version').textContent = data.version || 'PAPER 26.1.2';
-      document.getElementById('last-sync').textContent = timeStr;
-      document.getElementById('side-uptime').textContent = `Uptime : ${fmtUptime(data.uptimeSeconds)}`;
+      document.getElementById('h-title').textContent = data.serverName || 'KronosPVP';
+      document.getElementById('h-srv').textContent = (data.serverName || 'KRONOSPVP').toUpperCase();
+      document.getElementById('h-ver').textContent = data.version || 'PAPER 26.1.2';
+      document.getElementById('h-time').textContent = timeStr;
+      document.getElementById('side-up').textContent = `Uptime : ${fmtUp(data.uptimeSeconds)}`;
 
       const tps = Number(data.tps ?? 20);
       const mspt = Number(data.mspt ?? 0);
-      document.getElementById('kpi-tps').textContent = tps.toFixed(2);
-      document.getElementById('kpi-mspt').textContent = `MSPT : ${mspt.toFixed(1)} ms`;
-      document.getElementById('bar-tps').style.width = `${Math.min(100, (tps / 20) * 100)}%`;
+      document.getElementById('o-tps').textContent = tps.toFixed(2);
+      document.getElementById('o-mspt').textContent = `MSPT : ${mspt.toFixed(1)} ms`;
+      document.getElementById('o-bar-tps').style.width = `${Math.min(100, (tps / 20) * 100)}%`;
 
-      const tagTps = document.getElementById('tag-tps');
-      if (tps >= 19) { tagTps.textContent = 'STABLE'; tagTps.className = 'tag good'; }
-      else if (tps >= 16) { tagTps.textContent = 'MOYEN'; tagTps.className = 'tag warn'; }
-      else { tagTps.textContent = 'BAS'; tagTps.className = 'tag bad'; }
+      const bTps = document.getElementById('o-badge-tps');
+      if (tps >= 19) { bTps.textContent = 'OK'; bTps.className = 'badge ok'; }
+      else if (tps >= 16) { bTps.textContent = 'MOYEN'; bTps.className = 'badge warn'; }
+      else { bTps.textContent = 'BAS'; bTps.className = 'badge err'; }
 
       const used = Number(data.ramUsedMb ?? 0);
       const total = Number(data.ramTotalMb ?? used);
       const max = Math.max(1, Number(data.ramMaxMb ?? 1));
-      const freeInHeap = Math.max(0, total - used);
-      const unalloc = Math.max(0, max - total);
-      const usedPct = Math.min(100, Math.round((used / max) * 100));
-      const freePct = Math.min(100 - usedPct, Math.round((freeInHeap / max) * 100));
-      const totalPct = Math.min(100, Math.round((total / max) * 100));
+      const freeHeap = Math.max(0, total - used);
+      const margMax = Math.max(0, max - total);
+      const uPct = Math.min(100, Math.round((used / max) * 100));
+      const fPct = Math.min(100 - uPct, Math.round((freeHeap / max) * 100));
+      const hPct = Math.min(100, Math.round((total / max) * 100));
 
-      document.getElementById('kpi-ram').textContent = `${used} Mo`;
-      document.getElementById('kpi-ram-detail').textContent = `${used} / ${max} Mo`;
-      document.getElementById('kpi-ram-pct').textContent = `${usedPct}%`;
-      document.getElementById('bar-ram').style.width = `${usedPct}%`;
+      document.getElementById('o-ram').textContent = `${used} Mo`;
+      document.getElementById('o-ram-sub').textContent = `${used} / ${max} Mo`;
+      document.getElementById('o-ram-pct').textContent = `${uPct}%`;
+      document.getElementById('o-bar-ram').style.width = `${uPct}%`;
 
       const players = Array.isArray(data.players) ? data.players : [];
       const online = Number(data.onlinePlayers ?? players.length);
       const maxP = Math.max(1, Number(data.maxPlayers ?? 20));
       const procs = Number(data.processors ?? 1);
-      document.getElementById('kpi-players').textContent = `${online} / ${maxP}`;
-      document.getElementById('bar-players').style.width = `${Math.min(100, (online / maxP) * 100)}%`;
-      document.getElementById('kpi-threads').textContent = `${procs} threads`;
+      const threads = Number(data.activeThreads ?? 0);
+      document.getElementById('o-players').textContent = `${online} / ${maxP}`;
+      document.getElementById('o-bar-players').style.width = `${Math.min(100, (online / maxP) * 100)}%`;
+      document.getElementById('o-threads').textContent = `${threads} th`;
       const avgPing = players.length ? Math.round(players.reduce((a, p) => a + Number(p.ping || 0), 0) / players.length) : 0;
-      document.getElementById('kpi-ping').textContent = `Ping moy : ${avgPing} ms`;
+      document.getElementById('o-ping').textContent = `Ping moy : ${avgPing} ms`;
 
       const chunks = Number(data.chunks ?? 0);
       const entities = Number(data.entities ?? 0);
       const living = Number(data.livingEntities ?? 0);
-      document.getElementById('kpi-blocks').textContent = fmt(data.totalBlocksBroken);
-      document.getElementById('kpi-chunks').textContent = `${fmt(chunks)} chunks`;
-      document.getElementById('kpi-entities').textContent = `${fmt(entities)} entités`;
+      document.getElementById('o-blocks').textContent = fmt(data.totalBlocksBroken);
+      document.getElementById('o-chunks').textContent = `${fmt(chunks)} chunks`;
+      document.getElementById('o-ent').textContent = `${fmt(entities)} entités`;
 
-      document.getElementById('m-ram-used').textContent = `${used} Mo`;
-      document.getElementById('m-ram-free').textContent = `Libre : ${Math.max(0, max - used)} Mo`;
-      document.getElementById('m-ram-used-pct').textContent = `${usedPct}%`;
-      document.getElementById('m-bar-used').style.width = `${usedPct}%`;
+      document.getElementById('m-used').textContent = `${used} Mo`;
+      document.getElementById('m-free').textContent = `Libre : ${Math.max(0, max - used)} Mo`;
+      document.getElementById('m-pct-u').textContent = `${uPct}%`;
+      document.getElementById('m-b-used').style.width = `${uPct}%`;
 
-      document.getElementById('m-ram-total').textContent = `${total} Mo`;
-      document.getElementById('m-ram-max').textContent = `Max Xmx : ${max} Mo`;
-      document.getElementById('m-ram-total-pct').textContent = `${totalPct}%`;
-      document.getElementById('m-bar-total').style.width = `${totalPct}%`;
+      document.getElementById('m-heap').textContent = `${total} Mo`;
+      document.getElementById('m-max').textContent = `Xmx : ${max} Mo`;
+      document.getElementById('m-pct-h').textContent = `${hPct}%`;
+      document.getElementById('m-b-heap').style.width = `${hPct}%`;
 
-      document.getElementById('m-cpu').textContent = String(procs);
+      document.getElementById('m-cores').textContent = String(procs);
+      document.getElementById('m-th').textContent = `${threads} threads actifs`;
       document.getElementById('m-chunks').textContent = fmt(chunks);
-      document.getElementById('m-entities').textContent = `${fmt(entities)} entités`;
-      document.getElementById('m-living').textContent = `${fmt(living)} créatures`;
+      document.getElementById('m-ent').textContent = `${fmt(entities)} entités`;
+      document.getElementById('m-liv').textContent = `${fmt(living)} créatures`;
 
-      document.getElementById('ram-seg-used').style.width = `${usedPct}%`;
-      document.getElementById('ram-seg-free').style.width = `${freePct}%`;
-      document.getElementById('leg-used').textContent = `${used} Mo`;
-      document.getElementById('leg-free').textContent = `${freeInHeap} Mo`;
-      document.getElementById('leg-unalloc').textContent = `${unalloc} Mo`;
+      document.getElementById('m-stack-txt').textContent = `${used + freeHeap} / ${max} Mo`;
+      document.getElementById('m-seg-u').style.width = `${uPct}%`;
+      document.getElementById('m-seg-f').style.width = `${fPct}%`;
+      document.getElementById('mc-u').textContent = `${used} Mo`;
+      document.getElementById('mc-f').textContent = `${freeHeap} Mo`;
+      document.getElementById('mc-m').textContent = `${margMax} Mo`;
 
-      const lastTps = tpsPoints[tpsPoints.length - 1];
-      if (!lastTps || lastTps.time !== timeStr || lastTps.val !== tps) {
-        tpsPoints.push({ val: tps, time: timeStr });
-        if (tpsPoints.length > MAX_PTS) tpsPoints.shift();
+      const lastT = tpsHist[tpsHist.length - 1];
+      if (!lastT || lastT.t !== timeStr || lastT.v !== tps) {
+        tpsHist.push({ v: tps, t: timeStr });
+        if (tpsHist.length > MAX_P) tpsHist.shift();
+      }
+      const lastR = ramHist[ramHist.length - 1];
+      if (!lastR || lastR.t !== timeStr || lastR.v !== used) {
+        ramHist.push({ v: used, t: timeStr });
+        if (ramHist.length > MAX_P) ramHist.shift();
       }
 
-      const lastRam = ramPoints[ramPoints.length - 1];
-      if (!lastRam || lastRam.time !== timeStr || lastRam.val !== used) {
-        ramPoints.push({ val: used, time: timeStr });
-        if (ramPoints.length > MAX_PTS) ramPoints.shift();
-      }
+      document.getElementById('o-g-tps').textContent = `${tps.toFixed(2)} TPS`;
+      document.getElementById('o-g-ram').textContent = `${used} Mo`;
 
-      document.getElementById('g-tps-val').textContent = `${tps.toFixed(2)} TPS`;
-      document.getElementById('g-ram-val').textContent = `${used} Mo`;
+      const ramScale = Math.max(256, Math.ceil(Math.max(max, ...ramHist.map((p) => p.v)) / 256) * 256);
+      drawLine('plot-tps', tpsHist, 0, 20, '#15803d', ' TPS');
+      drawLine('plot-ram', ramHist, 0, ramScale, '#0369a1', ' Mo');
 
-      const ramMaxScale = Math.max(256, Math.ceil(Math.max(max, ...ramPoints.map((p) => p.val)) / 256) * 256);
-      drawCleanLine('svg-tps-clean', tpsPoints, 0, 20, '#059669', ' TPS');
-      drawCleanLine('svg-ram-clean', ramPoints, 0, ramMaxScale, '#0284c7', ' Mo');
+      drawRetGraph('plot-ret-overview', ret, 'retentionPct');
+      drawRetGraph('plot-ret-detail', ret, retMetric);
 
-      renderRetentionBars('overview-ret-bars', ret, 'retentionPct');
-      renderRetentionBars('retention-detail-bars', ret, activeRetMetric);
-      renderWorldsBars(data.worlds);
+      const worlds = Array.isArray(data.worlds) ? data.worlds : [];
+      const maxC = Math.max(1, ...worlds.map((w) => Number(w.chunks ?? 0)));
+      document.getElementById('m-world-bars').innerHTML = worlds.length ? worlds.slice(0, 6).map((w) => {
+        const c = Number(w.chunks ?? 0);
+        const pct = Math.max(0, Math.min(100, Math.round((c / maxC) * 100)));
+        return `
+          <div class="b-row">
+            <div class="b-head"><span class="mono">${esc(w.name)}</span><span class="mono">${fmt(c)} chunks</span></div>
+            <div class="b-track"><div class="b-fill" style="width:${pct}%;background:var(--amber);"></div></div>
+          </div>
+        `;
+      }).join('') : '<span class="muted">Aucun monde.</span>';
 
-      document.getElementById('retention-tbody').innerHTML = ['1h', '24h', '7d', '30d'].map((k) => {
+      document.getElementById('r-table').innerHTML = ['1h', '24h', '7d', '30d'].map((k) => {
         const r = ret[k];
         if (!r) return '';
         return `
           <tr>
             <td><strong>${esc(r.label)}</strong></td>
-            <td><span class="tag good">${r.retentionPct}%</span></td>
+            <td><span class="badge ok">${r.retentionPct}%</span></td>
             <td class="mono">${r.avgPlayers}</td>
             <td class="mono">${r.peakPlayers}</td>
             <td class="mono">${r.uniquePlayers}</td>
@@ -1358,64 +1756,66 @@ interval-seconds: 5</pre>
         `;
       }).join('');
 
-      const worlds = Array.isArray(data.worlds) ? data.worlds : [];
-      document.getElementById('worlds-tbody').innerHTML = worlds.length ? worlds.map((w) => `
+      document.getElementById('m-worlds').innerHTML = worlds.length ? worlds.map((w) => `
         <tr>
           <td><strong>${esc(w.name)}</strong></td>
-          <td><span class="tag sky">${esc(w.environment || 'NORMAL')}</span></td>
+          <td><span class="badge blue">${esc(w.environment || 'NORMAL')}</span></td>
           <td class="mono">${fmt(w.players)}</td>
           <td class="mono">${fmt(w.chunks)}</td>
           <td class="mono">${fmt(w.entities)}</td>
           <td class="mono">${fmt(w.livingEntities)}</td>
+          <td class="mono">${fmt(w.time)}</td>
+          <td class="mono">${esc(w.weather || 'CLAIR')}</td>
+          <td class="mono">${w.pvp === false ? 'OFF' : 'ON'}</td>
           <td class="mono">${esc(w.difficulty || 'NORMAL')}</td>
         </tr>
-      `).join('') : '<tr><td colspan="7" class="muted">Aucun monde reçu.</td></tr>';
+      `).join('') : '<tr><td colspan="10" class="muted">Aucun monde reçu.</td></tr>';
 
-      renderStatsPage(players);
-      renderPlayers(players, document.getElementById('player-filter').value);
-    }
-
-    function stopDemo() {
-      if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+      renderStatsPage(data, players);
+      renderPlayers(players, document.getElementById('p-search').value);
+      if (selectedPlayerName) renderInventoryPanel();
     }
 
     function startDemo() {
-      stopDemo();
-      if (reconnectTimer) clearTimeout(reconnectTimer);
-      if (ws) { try { ws.close(); } catch (_) {} ws = null; }
+      stopAllConnections();
       setConn(false, 'Mode démo');
       let t = 0;
       const tick = () => {
         t += 5;
-        renderAll({
+        render({
           serverName: 'KronosPVP',
           version: '26.1.2-R0.1-SNAPSHOT',
-          tps: 19.96,
-          mspt: 10.8,
-          ramUsedMb: 1152,
-          ramTotalMb: 1236,
-          ramMaxMb: 6132,
-          processors: 2,
-          onlinePlayers: 1,
-          maxPlayers: 20,
-          entities: 91,
-          livingEntities: 91,
-          chunks: 625,
-          totalBlocksBroken: 3 + t,
-          uptimeSeconds: t,
+          tps: 19.96, tps5m: 19.94, tps15m: 19.91, mspt: 10.8,
+          ramUsedMb: 1152, ramTotalMb: 1236, ramMaxMb: 6132,
+          processors: 2, activeThreads: 48, loadAvg: 0.42, pluginCount: 14,
+          viewDist: 10, simDist: 8, onlineMode: true, whitelist: false,
+          onlinePlayers: 1, maxPlayers: 20, entities: 91, livingEntities: 91, chunks: 625,
+          totalBlocksBroken: 3 + t, uptimeSeconds: t,
           worlds: [
-            { name: 'world', environment: 'NORMAL', players: 1, chunks: 625, entities: 91, livingEntities: 91, difficulty: 'EASY' }
+            { name: 'world', environment: 'NORMAL', players: 1, chunks: 625, entities: 91, livingEntities: 91, time: 6000, weather: 'CLAIR', pvp: true, difficulty: 'EASY' }
           ],
           players: [{
             name: 'SteveQuest', uuid: '00000000-0000-0000-0000-000000000001',
             ping: 14, world: 'world', coords: '-28, 110, 70',
-            health: 20, maxHealth: 20, food: 19, saturation: 5.0,
-            xpLevel: 16, xpPct: 45, gamemode: 'SURVIVAL',
-            op: false, flying: false, sprinting: true,
-            ip: '127.0.0.1', hand: 'DIAMOND_SWORD',
+            health: 20, maxHealth: 20, absorption: 0, food: 19, saturation: 5.0, exhaustion: 0.25,
+            xpLevel: 16, xpPct: 45, totalXp: 320, airSec: 15, onFire: false,
+            gamemode: 'SURVIVAL', op: false, flying: false, sneaking: false, sprinting: true,
+            swimming: false, gliding: false, sleeping: false, invisible: false,
+            vehicle: 'AUCUN', ip: '127.0.0.1', hand: 'DIAMOND_SWORD', offhand: 'SHIELD',
             playerKills: 3, mobKills: 92, deaths: 2, playtimeMinutes: 225,
-            blocksBroken: 3 + t, walkKm: 19.2, jumps: 980,
-            damageDealt: 1410, damageTaken: 340
+            timeSinceDeathMin: 40, timeSinceRestMin: 12,
+            blocksBroken: 3 + t, walkKm: 19.2, swimKm: 1.4, flyKm: 0, elytraKm: 4.1, boatKm: 2.3, horseKm: 0.5,
+            totalDistKm: 27.5, jumps: 980, fishCaught: 12, animalsBred: 8, chestsOpened: 45, enderChestsOpened: 9,
+            damageDealt: 1410, damageTaken: 340,
+            inventory: [
+              { slot: 0, empty: false, material: 'DIAMOND_SWORD', amount: 1 },
+              { slot: 1, empty: false, material: 'GOLDEN_APPLE', amount: 12 },
+              { slot: 40, empty: false, material: 'SHIELD', amount: 1 }
+            ],
+            enderChest: [
+              { slot: 0, empty: false, material: 'ENDER_PEARL', amount: 16 },
+              { slot: 4, empty: false, material: 'DIAMOND_BLOCK', amount: 8 }
+            ]
           }]
         });
       };
@@ -1424,12 +1824,11 @@ interval-seconds: 5</pre>
     }
 
     function connect(url) {
-      const clean = (url || DEFAULT_WSS).trim();
+      if (document.body.classList.contains('locked')) return;
+      const clean = (url || DEF_WSS).trim();
       if (!clean) return;
-      localStorage.setItem(KEY_WSS, clean);
-      stopDemo();
-      if (reconnectTimer) clearTimeout(reconnectTimer);
-      if (ws) { try { ws.close(); } catch (_) {} }
+      localStorage.setItem(K_WSS, clean);
+      stopAllConnections();
 
       setConn(false, 'Connexion...');
       ws = new WebSocket(clean);
@@ -1439,32 +1838,67 @@ interval-seconds: 5</pre>
           const msg = JSON.parse(ev.data);
           if (msg.type === 'telemetry' && msg.data) {
             setConn(true, 'En direct');
-            renderAll(msg.data, msg.retention);
+            render(msg.data, msg.retention);
           }
         } catch (_) {}
       };
       ws.onclose = () => {
-        if (!demoTimer) {
+        if (!document.body.classList.contains('locked') && !demoTimer) {
           setConn(false, 'Reconnexion...');
-          reconnectTimer = setTimeout(() => connect(clean), 4000);
+          recTimer = setTimeout(() => connect(clean), 4000);
         }
       };
       ws.onerror = () => setConn(false, 'Erreur liaison');
     }
 
-    document.getElementById('player-filter').addEventListener('input', (e) => {
-      if (lastPayload) renderPlayers(lastPayload.players, e.target.value);
-    });
-    document.getElementById('stats-sort').addEventListener('change', () => {
-      if (lastPayload) renderStatsPage(lastPayload.players);
-    });
+    async function bootstrapSession() {
+      const savedWss = localStorage.getItem(K_WSS) || DEF_WSS;
+      document.getElementById('wss-in').value = savedWss;
+      document.getElementById('gate-wss').value = savedWss;
 
-    const inputEl = document.getElementById('wss-input');
-    const saved = localStorage.getItem(KEY_WSS) || DEFAULT_WSS;
-    inputEl.value = saved;
-    document.getElementById('btn-connect').addEventListener('click', () => connect(inputEl.value));
-    document.getElementById('btn-demo').addEventListener('click', startDemo);
-    connect(saved);
+      if (sessionStorage.getItem(K_DEMO) === '1') {
+        setLocked(false);
+        startDemo();
+        return;
+      }
+
+      const token = sessionStorage.getItem(K_TOKEN);
+      if (!token) {
+        logoutToGate('');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${getApiBase(savedWss)}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) {
+          logoutToGate('Session expirée. Reconnecte-toi.');
+          return;
+        }
+        const me = await res.json();
+        if (me.user) sessionStorage.setItem(K_USER, me.user);
+        setLocked(false);
+        connect(savedWss);
+      } catch {
+        logoutToGate('Impossible de vérifier la session actuelle.');
+      }
+    }
+
+    document.getElementById('p-search').addEventListener('input', (e) => {
+      if (lastData) renderPlayers(lastData.players, e.target.value);
+    });
+    document.getElementById('s-sort').addEventListener('change', () => {
+      if (lastData) renderStatsPage(lastData, lastData.players);
+    });
+    document.getElementById('wss-go').addEventListener('click', () => {
+      const u = document.getElementById('wss-in').value.trim() || DEF_WSS;
+      document.getElementById('gate-wss').value = u;
+      connect(u);
+    });
+    document.getElementById('demo-go').addEventListener('click', startDemo);
+
+    bootstrapSession();
   </script>
 </body>
 </html>
