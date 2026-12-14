@@ -65,19 +65,10 @@
       font-size: 14px;
     }
 
-    body.locked {
-      display: block;
-    }
+    body.locked { display: block; }
+    body.locked #app-shell { display: none !important; }
+    body:not(.locked) #auth-gate { display: none !important; }
 
-    body.locked #app-shell {
-      display: none !important;
-    }
-
-    body:not(.locked) #auth-gate {
-      display: none !important;
-    }
-
-    /* Écran de connexion bloquant */
     #auth-gate {
       min-height: 100vh;
       display: flex;
@@ -89,7 +80,7 @@
 
     .auth-box {
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -107,11 +98,7 @@
       border-bottom: 1px solid var(--line);
     }
 
-    .auth-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .auth-brand { display: flex; align-items: center; gap: 10px; }
 
     .auth-field {
       display: flex;
@@ -142,7 +129,6 @@
     }
 
     .auth-msg.err { color: var(--err); font-weight: 600; }
-    .auth-msg.ok { color: var(--ok); font-weight: 600; }
 
     #app-shell {
       display: flex;
@@ -442,11 +428,6 @@
     }
     input:focus, select:focus { border-color: var(--line-hi); }
 
-    pre.code {
-      background: var(--sub); border: 1px solid var(--line); border-radius: 6px;
-      padding: 11px; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; overflow-x: auto; margin-top: 10px;
-    }
-
     .mono { font-family: 'JetBrains Mono', monospace; }
     .muted { color: var(--muted); font-size: 0.8rem; }
 
@@ -462,7 +443,6 @@
 <body class="locked">
   <div id="tip" class="tip"></div>
 
-  <!-- ÉCRAN DE CONNEXION OBLIGATOIRE AVANT ACCÈS AU PANEL -->
   <section id="auth-gate" aria-label="Connexion au panel MineWork">
     <div class="auth-box">
       <div class="auth-head">
@@ -477,23 +457,18 @@
       </div>
 
       <p class="muted" style="margin-bottom:14px;">
-        Connecte-toi avec un compte autorisé (<strong>Kalwa</strong> ou <strong>SteveQuest</strong>) pour accéder au panel.
+        Connecte-toi avec un compte autorisé pour accéder au panel.
       </p>
 
       <form id="gate-form">
         <div class="auth-field">
           <label for="gate-user">Compte</label>
-          <input type="text" id="gate-user" placeholder="Kalwa ou SteveQuest" autocomplete="username" required />
+          <input type="text" id="gate-user" placeholder="Identifiant" autocomplete="username" required />
         </div>
 
         <div class="auth-field">
           <label for="gate-pass">Mot de passe</label>
           <input type="password" id="gate-pass" placeholder="Mot de passe" autocomplete="current-password" required />
-        </div>
-
-        <div class="auth-field">
-          <label for="gate-wss">Relais WebSocket / API</label>
-          <input type="text" id="gate-wss" value="wss://minework.onrender.com" />
         </div>
 
         <div class="auth-actions">
@@ -506,7 +481,6 @@
     </div>
   </section>
 
-  <!-- PANEL PRINCIPAL (MASQUÉ TANT QUE NON AUTHENTIFIÉ) -->
   <div id="app-shell">
     <aside>
       <div>
@@ -530,7 +504,7 @@
           </button>
 
           <div class="nav-sec">Système</div>
-          <button class="nav-item" data-view="link">Comptes & Liaison</button>
+          <button class="nav-item" data-view="link">Session</button>
         </div>
       </div>
 
@@ -570,7 +544,6 @@
         </div>
       </header>
 
-      <!-- VUE D'ENSEMBLE -->
       <section id="view-overview" class="view active">
         <div class="row-kpis">
           <div class="card">
@@ -634,7 +607,6 @@
         </div>
       </section>
 
-      <!-- STATISTIQUES COMPLÈTES -->
       <section id="view-stats" class="view">
         <div class="row-kpis">
           <div class="card">
@@ -745,7 +717,6 @@
         </div>
       </section>
 
-      <!-- RÉTENTION -->
       <section id="view-retention" class="view">
         <div class="card">
           <div class="card-top">
@@ -755,9 +726,9 @@
             </div>
             <div class="seg" id="ret-seg">
               <button type="button" class="active" data-m="retentionPct">Rétention %</button>
-              <button type="button" data-m="avgPlayers">Moy. joueurs</button>
-              <button type="button" data-m="peakPlayers">Pic joueurs</button>
-              <button type="button" data-m="blocksBrokenDelta">Blocs cassés</button>
+              <button type="button" class="seg-btn" data-m="avgPlayers">Moy. joueurs</button>
+              <button type="button" class="seg-btn" data-m="peakPlayers">Pic joueurs</button>
+              <button type="button" class="seg-btn" data-m="blocksBrokenDelta">Blocs cassés</button>
             </div>
           </div>
           <div class="plot tall"><svg id="plot-ret-detail" class="svg-plot" viewBox="0 0 680 225"></svg></div>
@@ -788,7 +759,6 @@
         </div>
       </section>
 
-      <!-- MACHINE & MONDES -->
       <section id="view-machine" class="view">
         <div class="row-4">
           <div class="card">
@@ -880,7 +850,6 @@
         </div>
       </section>
 
-      <!-- JOUEURS & INVENTAIRES -->
       <section id="view-players" class="view">
         <div id="inv-panel" class="card" style="display:none;border-color:var(--line-hi);">
           <div class="card-top">
@@ -919,41 +888,26 @@
         </div>
       </section>
 
-      <!-- COMPTES & LIAISON -->
       <section id="view-link" class="view">
         <div class="card">
           <div class="card-top">
             <div>
               <div class="card-h">Session active</div>
-              <div class="card-d" id="link-session-info">Connecté au relais Render.</div>
+              <div class="card-d" id="link-session-info">Connecté.</div>
             </div>
-            <button type="button" class="btn danger" id="link-logout-btn">Déconnexion</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-top">
-            <div>
-              <div class="card-h">Relais WebSocket & API</div>
-              <div class="card-d">URL enregistrée dans votre navigateur</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="demo-go">Mode démo</button>
+              <button type="button" class="btn danger" id="link-logout-btn">Déconnexion</button>
             </div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input type="text" id="wss-in" value="wss://minework.onrender.com" style="flex:1;min-width:220px;" />
-            <button type="button" class="btn primary" id="wss-go">Reconnecter</button>
-            <button type="button" class="btn" id="demo-go">Mode démo</button>
-          </div>
-          <pre class="code">endpoint: "https://minework.onrender.com/api/ingest"
-server-name: "KronosPVP"
-interval-seconds: 5</pre>
         </div>
       </section>
     </main>
   </div>
 
   <script>
-    const DEF_WSS = 'wss://minework.onrender.com';
-    const K_WSS = 'minework_wss_url';
+    const API_BASE = 'https://minework.onrender.com';
+    const WSS_URL = 'wss://minework.onrender.com';
     const K_HIST = 'minework_retention_hist_v2';
     const K_THEME = 'minework_theme';
     const K_TOKEN = 'minework_session_token';
@@ -965,11 +919,6 @@ interval-seconds: 5</pre>
     let selectedPlayerName = null, selectedContainer = 'INVENTORY', selectedSlot = -1;
     const tpsHist = [], ramHist = [], MAX_P = 30;
     const tip = document.getElementById('tip');
-
-    function getApiBase(customUrl) {
-      const raw = (customUrl || document.getElementById('wss-in')?.value || document.getElementById('gate-wss')?.value || localStorage.getItem(K_WSS) || DEF_WSS).trim();
-      return raw.replace(/^wss:\/\//i, 'https://').replace(/^ws:\/\//i, 'http://').replace(/\/+$/, '');
-    }
 
     function setLocked(locked) {
       document.body.classList.toggle('locked', locked);
@@ -1006,7 +955,6 @@ interval-seconds: 5</pre>
       e.preventDefault();
       const username = document.getElementById('gate-user').value.trim();
       const password = document.getElementById('gate-pass').value;
-      const wssUrl = (document.getElementById('gate-wss').value || DEF_WSS).trim();
       const msg = document.getElementById('gate-msg');
       const btn = document.getElementById('gate-submit');
 
@@ -1018,10 +966,10 @@ interval-seconds: 5</pre>
 
       btn.disabled = true;
       msg.className = 'auth-msg muted';
-      msg.textContent = 'Vérification auprès du relais Render...';
+      msg.textContent = 'Vérification en cours...';
 
       try {
-        const res = await fetch(`${getApiBase(wssUrl)}/api/auth/login`, {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ username, password })
@@ -1034,8 +982,6 @@ interval-seconds: 5</pre>
           return;
         }
 
-        localStorage.setItem(K_WSS, wssUrl);
-        document.getElementById('wss-in').value = wssUrl;
         sessionStorage.setItem(K_TOKEN, data.token);
         sessionStorage.setItem(K_USER, data.user || username);
         sessionStorage.removeItem(K_DEMO);
@@ -1043,19 +989,16 @@ interval-seconds: 5</pre>
         msg.textContent = '';
 
         setLocked(false);
-        connect(wssUrl);
+        connect();
       } catch {
         msg.className = 'auth-msg err';
-        msg.textContent = 'Impossible de joindre le relais pour vérifier la connexion.';
+        msg.textContent = 'Impossible de vérifier la connexion.';
       } finally {
         btn.disabled = false;
       }
     });
 
     document.getElementById('gate-demo-btn').addEventListener('click', () => {
-      const wssUrl = (document.getElementById('gate-wss').value || DEF_WSS).trim();
-      localStorage.setItem(K_WSS, wssUrl);
-      document.getElementById('wss-in').value = wssUrl;
       sessionStorage.setItem(K_USER, 'DémoLocale');
       sessionStorage.setItem(K_DEMO, '1');
       document.getElementById('gate-msg').textContent = '';
@@ -1067,7 +1010,7 @@ interval-seconds: 5</pre>
       const token = sessionStorage.getItem(K_TOKEN);
       if (token) {
         try {
-          await fetch(`${getApiBase()}/api/auth/logout`, {
+          await fetch(`${API_BASE}/api/auth/logout`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${token}` }
           });
@@ -1106,7 +1049,7 @@ interval-seconds: 5</pre>
 
       status.textContent = 'Envoi de la commande au serveur...';
       try {
-        const res = await fetch(`${getApiBase()}/api/actions`, {
+        const res = await fetch(`${API_BASE}/api/actions`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1823,15 +1766,12 @@ interval-seconds: 5</pre>
       demoTimer = setInterval(tick, 5000);
     }
 
-    function connect(url) {
+    function connect() {
       if (document.body.classList.contains('locked')) return;
-      const clean = (url || DEF_WSS).trim();
-      if (!clean) return;
-      localStorage.setItem(K_WSS, clean);
       stopAllConnections();
 
       setConn(false, 'Connexion...');
-      ws = new WebSocket(clean);
+      ws = new WebSocket(WSS_URL);
       ws.onopen = () => setConn(true, 'En direct');
       ws.onmessage = (ev) => {
         try {
@@ -1845,17 +1785,13 @@ interval-seconds: 5</pre>
       ws.onclose = () => {
         if (!document.body.classList.contains('locked') && !demoTimer) {
           setConn(false, 'Reconnexion...');
-          recTimer = setTimeout(() => connect(clean), 4000);
+          recTimer = setTimeout(connect, 4000);
         }
       };
       ws.onerror = () => setConn(false, 'Erreur liaison');
     }
 
     async function bootstrapSession() {
-      const savedWss = localStorage.getItem(K_WSS) || DEF_WSS;
-      document.getElementById('wss-in').value = savedWss;
-      document.getElementById('gate-wss').value = savedWss;
-
       if (sessionStorage.getItem(K_DEMO) === '1') {
         setLocked(false);
         startDemo();
@@ -1869,7 +1805,7 @@ interval-seconds: 5</pre>
       }
 
       try {
-        const res = await fetch(`${getApiBase(savedWss)}/api/auth/me`, {
+        const res = await fetch(`${API_BASE}/api/auth/me`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (!res.ok) {
@@ -1879,7 +1815,7 @@ interval-seconds: 5</pre>
         const me = await res.json();
         if (me.user) sessionStorage.setItem(K_USER, me.user);
         setLocked(false);
-        connect(savedWss);
+        connect();
       } catch {
         logoutToGate('Impossible de vérifier la session actuelle.');
       }
@@ -1890,11 +1826,6 @@ interval-seconds: 5</pre>
     });
     document.getElementById('s-sort').addEventListener('change', () => {
       if (lastData) renderStatsPage(lastData, lastData.players);
-    });
-    document.getElementById('wss-go').addEventListener('click', () => {
-      const u = document.getElementById('wss-in').value.trim() || DEF_WSS;
-      document.getElementById('gate-wss').value = u;
-      connect(u);
     });
     document.getElementById('demo-go').addEventListener('click', startDemo);
 
