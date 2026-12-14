@@ -1,168 +1,130 @@
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
-const { WebSocketServer } = require('ws');
+import express from 'express';
+import http from 'http';
+import { WebSocketServer } from 'ws';
+import crypto from 'crypto';
 
-const PORT = process.env.PORT || 3000;
-const RETENTION_FILE = path.join(__dirname, 'retention.json');
-const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+const app = express();
+app.use(express.json({ limit: '4mb' }));
 
-let latestData = null;
-let history = [];
-
-try {
-  if (fs.existsSync(RETENTION_FILE)) {
-    const raw = JSON.parse(fs.readFileSync(RETENTION_FILE, 'utf8'));
-    if (Array.isArray(raw)) history = raw;
-  }
-} catch (_) {}
-
-function pruneHistory(now = Date.now()) {
-  history = history.filter((entry) => now - entry.ts <= THIRTY_DAYS_MS);
-}
-
-function recordSnapshot(data, now = Date.now()) {
-  pruneHistory(now);
-  const last = history[history.length - 1];
-  if (!last || now - last.ts >= 60_000) {
-    const players = Array.isArray(data.players) ? data.players : [];
-    history.push({
-      ts: now,
-      onlinePlayers: Number(data.onlinePlayers ?? players.length),
-      tps: Number(data.tps ?? 20),
-      ramUsedMb: Number(data.ramUsedMb ?? 0),
-      totalBlocksBroken: Number(data.totalBlocksBroken ?? 0),
-      playerNames: players.map((p) => p.name).filter(Boolean)
-    });
-    try {
-      fs.writeFileSync(RETENTION_FILE, JSON.stringify(history));
-    } catch (_) {}
-  }
-}
-
-function computeRetention(now = Date.now()) {
-  pruneHistory(now);
-  const periods = [
-    { key: '1h', label: 'Dernière heure', ms: 60 * 60 * 1000 },
-    { key: '24h', label: '24 heures', ms: 24 * 60 * 60 * 1000 },
-    { key: '7d', label: '7 jours', ms: 7 * 24 * 60 * 60 * 1000 },
-    { key: '30d', label: '30 jours', ms: THIRTY_DAYS_MS }
-  ];
-
-  const result = {};
-  for (const p of periods) {
-    const slice = history.filter((item) => now - item.ts <= p.ms);
-    if (slice.length === 0) {
-      result[p.key] = {
-        label: p.label,
-        samples: 0,
-        avgPlayers: 0,
-        peakPlayers: 0,
-        avgTps: 20,
-        uniquePlayers: 0,
-        retentionPct: 0,
-        blocksBrokenDelta: 0
-      };
-      continue;
-    }
-
-    const uniqueSet = new Set();
-    let sumPlayers = 0;
-    let peakPlayers = 0;
-    let sumTps = 0;
-    let returningSamples = 0;
-
-    for (const s of slice) {
-      sumPlayers += s.onlinePlayers;
-      if (s.onlinePlayers > peakPlayers) peakPlayers = s.onlinePlayers;
-      sumTps += s.tps;
-      if (s.onlinePlayers > 0) returningSamples++;
-      for (const name of s.playerNames || []) uniqueSet.add(name);
-    }
-
-    const firstBlocks = Number(slice[0].totalBlocksBroken ?? 0);
-    const lastBlocks = Number(slice[slice.length - 1].totalBlocksBroken ?? 0);
-    const retentionPct = Math.round((returningSamples / slice.length) * 100);
-
-    result[p.key] = {
-      label: p.label,
-      samples: slice.length,
-      avgPlayers: Number((sumPlayers / slice.length).toFixed(1)),
-      peakPlayers,
-      avgTps: Number((sumTps / slice.length).toFixed(2)),
-      uniquePlayers: uniqueSet.size,
-      retentionPct,
-      blocksBrokenDelta: Math.max(0, lastBlocks - firstBlocks)
-    };
-  }
-  return result;
-}
-
-const server = http.createServer((req, res) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') {
-    res.writeHead(204);
-    return res.end();
-  }
-
-  if (req.method === 'GET' && req.url === '/') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({
-      ok: true,
-      hasData: Boolean(latestData),
-      retention: computeRetention(),
-      latestData
-    }));
-  }
-
-  if (req.method === 'POST' && req.url === '/api/ingest') {
-    let body = '';
-    req.on('data', (chunk) => { body += chunk.toString(); });
-    req.on('end', () => {
-      try {
-        latestData = JSON.parse(body);
-        const now = Date.now();
-        recordSnapshot(latestData, now);
-        const packet = JSON.stringify({
-          type: 'telemetry',
-          data: latestData,
-          retention: computeRetention(now)
-        });
-        wss.clients.forEach((client) => {
-          if (client.readyState === 1) {
-            client.send(packet);
-          }
-        });
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: true }));
-      } catch (err) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: false, error: err.message }));
-      }
-    });
-    return;
-  }
-
-  res.writeHead(404);
-  res.end('Not found');
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
 });
 
+const PASSWORDS = {
+  Kalwa: process.env.PASS_KALWA || '',
+  SteveQuest: process.env.PASS_STEVEQUEST || ''
+};
+
+const sessions = new Map();
+const pendingActions = [];
+let latestTelemetry = null;
+
+function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  const ba = Buffer.from(a, 'utf8');
+  const bb = Buffer.from(b, 'utf8');
+  if (ba.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+
+function requireAuth(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const session = sessions.get(token);
+  if (!session || session.exp < Date.now()) {
+    sessions.delete(token);
+    return res.status(401).json({ error: 'Non authentifié' });
+  }
+  req.user = session.user;
+  next();
+}
+
+app.post('/api/auth/login', (req, res) => {
+  const { username, password } = req.body || {};
+  const expected = Object.prototype.hasOwnProperty.call(PASSWORDS, username) ? PASSWORDS[username] : '';
+
+  if (safeEqual(password, expected)) {
+    const token = crypto.randomBytes(32).toString('hex');
+    const ttlMs = 1000 * 60 * 60 * 12;
+    sessions.set(token, { user: username, exp: Date.now() + ttlMs });
+    return res.json({ token, user: username, expiresInMs: ttlMs });
+  }
+  return res.status(401).json({ error: 'Identifiant ou mot de passe invalide' });
+});
+
+app.post('/api/auth/logout', requireAuth, (req, res) => {
+  const token = req.headers.authorization.slice(7);
+  sessions.delete(token);
+  res.json({ ok: true });
+});
+
+app.get('/api/auth/me', requireAuth, (req, res) => {
+  res.json({ ok: true, user: req.user });
+});
+
+const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
+function broadcast(payload) {
+  const raw = JSON.stringify(payload);
+  for (const client of wss.clients) {
+    if (client.readyState === 1) {
+      client.send(raw);
+    }
+  }
+}
+
 wss.on('connection', (ws) => {
-  const now = Date.now();
-  if (latestData) {
-    ws.send(JSON.stringify({
-      type: 'telemetry',
-      data: latestData,
-      retention: computeRetention(now)
-    }));
+  if (latestTelemetry) {
+    ws.send(JSON.stringify({ type: 'telemetry', data: latestTelemetry }));
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`MineWork relay listening on ${PORT}`);
+app.post('/api/ingest', (req, res) => {
+  latestTelemetry = req.body || {};
+  broadcast({ type: 'telemetry', data: latestTelemetry });
+  res.json({ ok: true });
+});
+
+app.post('/api/actions', requireAuth, (req, res) => {
+  const { player, container, action, slot, material, amount } = req.body || {};
+  if (!player || !action) {
+    return res.status(400).json({ error: 'Paramètres manquants' });
+  }
+  const cmd = {
+    id: crypto.randomUUID(),
+    by: req.user,
+    ts: Date.now(),
+    player: String(player),
+    container: String(container || 'INVENTORY'),
+    action: String(action),
+    slot: Number.isFinite(Number(slot)) ? Number(slot) : -1,
+    material: material ? String(material) : '',
+    amount: Number.isFinite(Number(amount)) ? Number(amount) : 1
+  };
+  pendingActions.push(cmd);
+  console.log(`[ACTION] ${cmd.by} -> ${cmd.action} sur ${cmd.player} (${cmd.container})`);
+  res.json({ ok: true, queued: cmd });
+});
+
+app.get('/api/actions', (req, res) => {
+  const batch = pendingActions.splice(0, pendingActions.length);
+  res.json({ actions: batch });
+});
+
+app.get('/', (req, res) => {
+  res.json({
+    service: 'MineWork Relay',
+    status: 'online',
+    configuredAccounts: Object.entries(PASSWORDS).filter(([, v]) => Boolean(v)).map(([k]) => k)
+  });
+});
+
+const port = process.env.PORT || 3000;
+server.listen(port, () => {
+  console.log(`MineWork Relay actif sur le port ${port}`);
 });
