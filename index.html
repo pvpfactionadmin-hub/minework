@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MineWork — Supervision, Statistiques & Inventaires</title>
+  <title>MineWork — Supervision, Statistiques, Modération & Inventaires</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -415,6 +415,19 @@
     .slot-mat { font-family: 'JetBrains Mono', monospace; font-weight: 700; word-break: break-all; line-height: 1.15; }
     .slot-qty { font-family: 'JetBrains Mono', monospace; color: var(--amber); font-weight: 700; text-align: right; }
 
+    .mod-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mod-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
     table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
     th { text-align: left; color: var(--muted); font-size: 0.69rem; text-transform: uppercase; padding: 9px 10px; border-bottom: 1px solid var(--line); }
     td { padding: 9px 10px; border-bottom: 1px solid var(--line); }
@@ -488,7 +501,7 @@
           <div class="brand-mark">MW</div>
           <div>
             <div class="brand-name">MINEWORK</div>
-            <div class="brand-tag">TELEMETRY v1.2</div>
+            <div class="brand-tag">TELEMETRY v1.3</div>
           </div>
         </div>
 
@@ -502,6 +515,7 @@
             <span>Joueurs & Inventaires</span>
             <span class="nav-badge" id="nav-p-count">0</span>
           </button>
+          <button class="nav-item" data-view="moderation">Modération & Topluck</button>
 
           <div class="nav-sec">Système</div>
           <button class="nav-item" data-view="link">Session</button>
@@ -523,7 +537,7 @@
         <div>
           <div class="tags">
             <span class="chip amber" id="h-srv">KRONOSPVP</span>
-            <span class="chip blue" id="h-ver">PAPER 26.1.2</span>
+            <span class="chip blue" id="h-ver">PAPER 1.20.4</span>
             <span class="chip" id="h-host">AcoreHosting • 0.0.0.0:20488</span>
           </div>
           <h1 id="h-title">KronosPVP</h1>
@@ -888,6 +902,80 @@
         </div>
       </section>
 
+      <section id="view-moderation" class="view">
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Actions de Modération & Topluck</div>
+              <div class="card-d">Envoie un message dans le chat + log console [MODERATION] et applique la sanction en jeu</div>
+            </div>
+          </div>
+
+          <div class="mod-form">
+            <input type="text" id="mod-target" placeholder="Pseudo du joueur cible" />
+            <input type="text" id="mod-reason" placeholder="Raison (ex: Cheat / Spam / Xray)" value="Sanction modération" />
+            <input type="number" id="mod-duration" min="0" max="43200" value="60" title="Durée en minutes (0 = permanent / ban def)" />
+          </div>
+
+          <div class="mod-btns">
+            <button type="button" class="btn danger" data-mod="BAN">Ban</button>
+            <button type="button" class="btn" data-mod="UNBAN">Unban</button>
+            <button type="button" class="btn danger" data-mod="KICK">Kick</button>
+            <button type="button" class="btn" data-mod="MUTE">Mute</button>
+            <button type="button" class="btn" data-mod="UNMUTE">Unmute</button>
+            <button type="button" class="btn primary" data-mod="VANISH">Vanish</button>
+            <button type="button" class="btn" data-mod="UNVANISH">Unvanish</button>
+            <button type="button" class="btn primary" data-mod="WARN_DISCORD">Avertir (Discord)</button>
+            <button type="button" class="btn primary" data-mod="TOPLUCK">Topluck</button>
+          </div>
+          <div id="mod-status" class="muted"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Suivi Topluck (Minerais précieux)</div>
+              <div class="card-d">Derniers minerais précieux enregistrés par joueur</div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Joueur</th>
+                  <th>Statut</th>
+                  <th>Résumé Topluck</th>
+                </tr>
+              </thead>
+              <tbody id="mod-topluck-table"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Historique Modération & Chat</div>
+              <div class="card-d">Historique des bans, mutes, kicks, vanish, convocations discord et alertes topluck</div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Heure</th>
+                  <th>Type</th>
+                  <th>Auteur</th>
+                  <th>Cible</th>
+                  <th>Message / Détail</th>
+                </tr>
+              </thead>
+              <tbody id="mod-logs-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section id="view-link" class="view">
         <div class="card">
           <div class="card-top">
@@ -1022,13 +1110,41 @@
     document.getElementById('btn-logout').addEventListener('click', handleLogout);
     document.getElementById('link-logout-btn').addEventListener('click', handleLogout);
 
-    async function sendInventoryAction(action) {
-      const status = document.getElementById('inv-status');
+    async function postCommand(payload, statusEl) {
       const token = sessionStorage.getItem(K_TOKEN);
       if (!token) {
-        status.textContent = 'Session non authentifiée (mode démo ou token expiré).';
-        return;
+        statusEl.textContent = 'Session non authentifiée (mode démo ou token expiré).';
+        return false;
       }
+      statusEl.textContent = 'Envoi de la commande au serveur...';
+      try {
+        const res = await fetch(`${API_BASE}/api/actions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+        if (res.status === 401) {
+          logoutToGate('Session expirée. Reconnecte-toi.');
+          return false;
+        }
+        const data = await res.json();
+        if (!res.ok) {
+          statusEl.textContent = data.error || 'Action refusée.';
+          return false;
+        }
+        statusEl.textContent = `Commande envoyée (${payload.action} sur ${payload.player}).`;
+        return true;
+      } catch {
+        statusEl.textContent = 'Erreur réseau lors de l’envoi.';
+        return false;
+      }
+    }
+
+    async function sendInventoryAction(action) {
+      const status = document.getElementById('inv-status');
       if (!selectedPlayerName) {
         status.textContent = 'Aucun joueur sélectionné.';
         return;
@@ -1047,37 +1163,38 @@
         return;
       }
 
-      status.textContent = 'Envoi de la commande au serveur...';
-      try {
-        const res = await fetch(`${API_BASE}/api/actions`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          },
-          body: JSON.stringify({
-            player: selectedPlayerName,
-            container: selectedContainer,
-            action,
-            slot,
-            material,
-            amount
-          })
-        });
-        if (res.status === 401) {
-          logoutToGate('Session expirée. Reconnecte-toi.');
-          return;
-        }
-        const data = await res.json();
-        if (!res.ok) {
-          status.textContent = data.error || 'Action refusée.';
-          return;
-        }
-        status.textContent = `Commande envoyée (${action} sur ${selectedPlayerName}). Mise à jour sous 2-5s.`;
-      } catch {
-        status.textContent = 'Erreur réseau lors de l’envoi de la commande.';
-      }
+      await postCommand({
+        player: selectedPlayerName,
+        container: selectedContainer,
+        action,
+        slot,
+        material,
+        amount
+      }, status);
     }
+
+    document.querySelectorAll('[data-mod]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const status = document.getElementById('mod-status');
+        const player = document.getElementById('mod-target').value.trim();
+        const reason = document.getElementById('mod-reason').value.trim();
+        const durationMinutes = Number(document.getElementById('mod-duration').value || 0);
+        const action = btn.getAttribute('data-mod');
+
+        if (!player) {
+          status.textContent = 'Indique le pseudo du joueur cible.';
+          return;
+        }
+
+        await postCommand({
+          player,
+          container: 'MODERATION',
+          action,
+          reason,
+          durationMinutes
+        }, status);
+      });
+    });
 
     document.getElementById('inv-add-btn').addEventListener('click', () => sendInventoryAction('ADD'));
     document.getElementById('inv-qty-btn').addEventListener('click', () => sendInventoryAction('SET_AMOUNT'));
@@ -1160,6 +1277,38 @@
           renderInventoryPanel();
         });
       });
+    }
+
+    function renderModeration(data, players) {
+      const tBody = document.getElementById('mod-topluck-table');
+      tBody.innerHTML = (players || []).length ? players.map((p) => `
+        <tr>
+          <td><strong>${esc(p.name)}</strong></td>
+          <td>
+            ${p.muted ? '<span class="badge err">MUTED</span> ' : ''}
+            ${p.vanished ? '<span class="badge blue">VANISHED</span> ' : ''}
+            ${!p.muted && !p.vanished ? '<span class="badge ok">NORMAL</span>' : ''}
+          </td>
+          <td class="mono">${esc(p.topluckSummary || 'Aucun minerai précieux miné')}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="3" class="muted">Aucun joueur connecté.</td></tr>';
+
+      const logs = Array.isArray(data.moderationLogs) ? [...data.moderationLogs].reverse() : [];
+      const lBody = document.getElementById('mod-logs-table');
+      lBody.innerHTML = logs.length ? logs.map((ev) => {
+        const h = new Date(Number(ev.ts || Date.now())).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const cls = ['BAN', 'KICK'].includes(ev.type) ? 'err' : (['MUTE', 'TOPLUCK', 'WARN_DISCORD'].includes(ev.type) ? 'warn' : 'blue');
+        const resume = ev.chatMessage || `${ev.type} sur ${ev.target} par ${ev.by} (${ev.reason || ''})`;
+        return `
+          <tr>
+            <td class="mono">${esc(h)}</td>
+            <td><span class="badge ${cls}">${esc(ev.type)}</span></td>
+            <td class="mono">${esc(ev.by)}</td>
+            <td><strong>${esc(ev.target)}</strong></td>
+            <td class="mono">${esc(resume)}</td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="5" class="muted">Aucun événement de modération récent.</td></tr>';
     }
 
     function setTheme(t) {
@@ -1579,7 +1728,7 @@
       const timeStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       document.getElementById('h-title').textContent = data.serverName || 'KronosPVP';
       document.getElementById('h-srv').textContent = (data.serverName || 'KRONOSPVP').toUpperCase();
-      document.getElementById('h-ver').textContent = data.version || 'PAPER 26.1.2';
+      document.getElementById('h-ver').textContent = data.version || 'PAPER 1.20.4';
       document.getElementById('h-time').textContent = timeStr;
       document.getElementById('side-up').textContent = `Uptime : ${fmtUp(data.uptimeSeconds)}`;
 
@@ -1716,6 +1865,7 @@
 
       renderStatsPage(data, players);
       renderPlayers(players, document.getElementById('p-search').value);
+      renderModeration(data, players);
       if (selectedPlayerName) renderInventoryPanel();
     }
 
@@ -1727,7 +1877,7 @@
         t += 5;
         render({
           serverName: 'KronosPVP',
-          version: '26.1.2-R0.1-SNAPSHOT',
+          version: '1.20.4-R0.1-SNAPSHOT',
           tps: 19.96, tps5m: 19.94, tps15m: 19.91, mspt: 10.8,
           ramUsedMb: 1152, ramTotalMb: 1236, ramMaxMb: 6132,
           processors: 2, activeThreads: 48, loadAvg: 0.42, pluginCount: 14,
