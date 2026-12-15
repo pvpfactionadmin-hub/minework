@@ -21,6 +21,7 @@ const PASSWORDS = {
 
 const sessions = new Map();
 const pendingActions = [];
+const moderationLogs = [];
 let latestTelemetry = null;
 
 function safeEqual(a, b) {
@@ -80,18 +81,43 @@ function broadcast(payload) {
 
 wss.on('connection', (ws) => {
   if (latestTelemetry) {
-    ws.send(JSON.stringify({ type: 'telemetry', data: latestTelemetry }));
+    ws.send(JSON.stringify({
+      type: 'telemetry',
+      data: { ...latestTelemetry, moderationLogs: moderationLogs.slice(-100) }
+    }));
   }
 });
 
 app.post('/api/ingest', (req, res) => {
-  latestTelemetry = req.body || {};
+  const body = req.body || {};
+  if (Array.isArray(body.moderationEvents)) {
+    for (const ev of body.moderationEvents) {
+      moderationLogs.push({
+        id: ev.id || crypto.randomUUID(),
+        ts: ev.ts || Date.now(),
+        by: ev.by || 'Serveur',
+        type: ev.type || 'INFO',
+        target: ev.target || '-',
+        duration: ev.duration || '',
+        reason: ev.reason || '',
+        chatMessage: ev.chatMessage || ''
+      });
+    }
+    if (moderationLogs.length > 250) {
+      moderationLogs.splice(0, moderationLogs.length - 250);
+    }
+  }
+
+  latestTelemetry = {
+    ...body,
+    moderationLogs: moderationLogs.slice(-100)
+  };
   broadcast({ type: 'telemetry', data: latestTelemetry });
   res.json({ ok: true });
 });
 
 app.post('/api/actions', requireAuth, (req, res) => {
-  const { player, container, action, slot, material, amount } = req.body || {};
+  const { player, container, action, slot, material, amount, reason, durationMinutes } = req.body || {};
   if (!player || !action) {
     return res.status(400).json({ error: 'Paramètres manquants' });
   }
@@ -101,13 +127,15 @@ app.post('/api/actions', requireAuth, (req, res) => {
     ts: Date.now(),
     player: String(player),
     container: String(container || 'INVENTORY'),
-    action: String(action),
+    action: String(action).toUpperCase(),
     slot: Number.isFinite(Number(slot)) ? Number(slot) : -1,
     material: material ? String(material) : '',
-    amount: Number.isFinite(Number(amount)) ? Number(amount) : 1
+    amount: Number.isFinite(Number(amount)) ? Number(amount) : 1,
+    reason: reason ? String(reason).slice(0, 200) : 'Aucune raison',
+    durationMinutes: Number.isFinite(Number(durationMinutes)) ? Math.max(0, Number(durationMinutes)) : 60
   };
   pendingActions.push(cmd);
-  console.log(`[ACTION] ${cmd.by} -> ${cmd.action} sur ${cmd.player} (${cmd.container})`);
+  console.log(`[ACTION] ${cmd.by} -> ${cmd.action} sur ${cmd.player} (${cmd.container}) raison="${cmd.reason}"`);
   res.json({ ok: true, queued: cmd });
 });
 
