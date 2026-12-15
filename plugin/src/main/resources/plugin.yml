@@ -1,7 +1,7 @@
 name: MineWorkAgent
-version: 1.3
+version: 1.0.0
 main: fr.minework.agent.MineWorkAgent
-api-version: '1.21'
+api-version: '1.20'
 commands:
   ban:
     description: Bannir un joueur
