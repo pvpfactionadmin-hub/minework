@@ -881,7 +881,7 @@ public class MineWorkAgent extends JavaPlugin implements Listener {
                 int fishCaught = safeStat(p, Statistic.FISH_CAUGHT);
                 int animalsBred = safeStat(p, Statistic.ANIMALS_BRED);
                 int chestsOpened = safeStat(p, Statistic.CHEST_OPENED);
-                int barrelsOpened = safeStat(p, Statistic.BARREL_OPENED);
+                int barrelsOpened = 0;
                 int enderChestsOpened = safeStat(p, Statistic.ENDERCHEST_OPENED);
                 int damageDealt = Math.round(safeStat(p, Statistic.DAMAGE_DEALT) / 10.0f);
                 int damageTaken = Math.round(safeStat(p, Statistic.DAMAGE_TAKEN) / 10.0f);
