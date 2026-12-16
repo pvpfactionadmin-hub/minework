@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MineWork — Supervision, Statistiques, Modération & Inventaires</title>
+  <title>MineWork — Supervision, Statistiques, Modération &amp; Inventaires</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -435,11 +435,11 @@
     .view { display: none; }
     .view.active { display: block; }
 
-    input[type="text"], input[type="password"], input[type="number"], select {
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
       background: var(--sub); border: 1px solid var(--line); color: var(--text);
       padding: 8px 11px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; outline: none;
     }
-    input:focus, select:focus { border-color: var(--line-hi); }
+    input:focus, select:focus, textarea:focus { border-color: var(--line-hi); }
 
     .mono { font-family: 'JetBrains Mono', monospace; }
     .muted { color: var(--muted); font-size: 0.8rem; }
@@ -510,12 +510,15 @@
           <button class="nav-item active" data-view="overview">Vue d'ensemble</button>
           <button class="nav-item" data-view="stats">Statistiques</button>
           <button class="nav-item" data-view="retention">Rétention</button>
-          <button class="nav-item" data-view="machine">Machine & Mondes</button>
+          <button class="nav-item" data-view="machine">Machine &amp; Mondes</button>
           <button class="nav-item" data-view="players">
-            <span>Joueurs & Inventaires</span>
+            <span>Joueurs &amp; Inventaires</span>
             <span class="nav-badge" id="nav-p-count">0</span>
           </button>
-          <button class="nav-item" data-view="moderation">Modération & Topluck</button>
+          <button class="nav-item" data-view="moderation">Modération &amp; Topluck</button>
+          <button class="nav-item" data-view="server">Serveur &amp; Renew</button>
+          <button class="nav-item" data-view="console">Console</button>
+          <button class="nav-item" data-view="files">Fichiers</button>
 
           <div class="nav-sec">Système</div>
           <button class="nav-item" data-view="link">Session</button>
@@ -697,7 +700,7 @@
         <div class="card">
           <div class="card-top">
             <div>
-              <div class="card-h">Classement & Statistiques Détaillées</div>
+              <div class="card-h">Classement &amp; Statistiques Détaillées</div>
               <div class="card-d">Tri instantané par statistique</div>
             </div>
             <select id="s-sort">
@@ -735,7 +738,7 @@
         <div class="card">
           <div class="card-top">
             <div>
-              <div class="card-h">Graphique de Rétention & Activité (1h / 24h / 7j / 30j)</div>
+              <div class="card-h">Graphique de Rétention &amp; Activité (1h / 24h / 7j / 30j)</div>
               <div class="card-d">Courbe et points gradués avec infobulle</div>
             </div>
             <div class="seg" id="ret-seg">
@@ -868,7 +871,7 @@
         <div id="inv-panel" class="card" style="display:none;border-color:var(--line-hi);">
           <div class="card-top">
             <div>
-              <div class="card-h" id="inv-title">Inventaire & EnderChest</div>
+              <div class="card-h" id="inv-title">Inventaire &amp; EnderChest</div>
               <div class="card-d" id="inv-sub">Sélectionne un slot pour le modifier ou supprimer, ou ajoute un item.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -906,7 +909,7 @@
         <div class="card">
           <div class="card-top">
             <div>
-              <div class="card-h">Actions de Modération & Topluck</div>
+              <div class="card-h">Actions de Modération &amp; Topluck</div>
               <div class="card-d">Envoie un message dans le chat + log console [MODERATION] et applique la sanction en jeu</div>
             </div>
           </div>
@@ -955,7 +958,7 @@
         <div class="card">
           <div class="card-top">
             <div>
-              <div class="card-h">Historique Modération & Chat</div>
+              <div class="card-h">Historique Modération &amp; Chat</div>
               <div class="card-d">Historique des bans, mutes, kicks, vanish, convocations discord et alertes topluck</div>
             </div>
           </div>
@@ -972,6 +975,69 @@
               </thead>
               <tbody id="mod-logs-table"></tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-server" class="view">
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Contrôle du Serveur</div>
+              <div class="card-d">Démarrer / synchroniser, arrêter, redémarrer ou renouveler le cycle serveur</div>
+            </div>
+          </div>
+          <div class="mod-btns">
+            <button type="button" class="btn primary" id="srv-start">Start / Sync</button>
+            <button type="button" class="btn danger" id="srv-stop">Stop</button>
+            <button type="button" class="btn" id="srv-restart">Restart</button>
+            <button type="button" class="btn primary" id="srv-renew">Renew</button>
+          </div>
+          <div id="srv-status" class="muted"></div>
+        </div>
+      </section>
+
+      <section id="view-console" class="view">
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Console Serveur</div>
+              <div class="card-d">Exécute une commande console et affiche les logs reçus</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input type="text" id="console-input" placeholder="Commande console (ex: list, tps, say Bonjour)" style="flex:1;" />
+            <button type="button" class="btn primary" id="console-send">Envoyer</button>
+          </div>
+          <pre id="console-output" class="mono" style="background:var(--sub);border:1px solid var(--line);border-radius:6px;padding:12px;max-height:360px;overflow:auto;font-size:0.78rem;">En attente de logs...</pre>
+        </div>
+      </section>
+
+      <section id="view-files" class="view">
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="card-h">Explorateur &amp; Éditeur de Fichiers</div>
+              <div class="card-d" id="files-path-label">Dossier courant : /</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn" id="files-up">Dossier parent</button>
+              <button type="button" class="btn primary" id="files-save">Sauvegarder fichier</button>
+            </div>
+          </div>
+          <div class="row-2">
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr><th>Nom</th><th>Type</th><th>Taille</th></tr>
+                </thead>
+                <tbody id="files-list"></tbody>
+              </table>
+            </div>
+            <div>
+              <div class="muted" id="files-editing" style="margin-bottom:6px;">Aucun fichier ouvert</div>
+              <textarea id="files-editor" rows="16" style="width:100%;"></textarea>
+            </div>
           </div>
         </div>
       </section>
@@ -1005,6 +1071,7 @@
     let ws = null, recTimer = null, demoTimer = null;
     let lastData = null, lastRet = null, retMetric = 'retentionPct';
     let selectedPlayerName = null, selectedContainer = 'INVENTORY', selectedSlot = -1;
+    let currentFileDir = '', currentFilePath = '';
     const tpsHist = [], ramHist = [], MAX_P = 30;
     const tip = document.getElementById('tip');
 
@@ -1113,10 +1180,10 @@
     async function postCommand(payload, statusEl) {
       const token = sessionStorage.getItem(K_TOKEN);
       if (!token) {
-        statusEl.textContent = 'Session non authentifiée (mode démo ou token expiré).';
+        if (statusEl) statusEl.textContent = 'Session non authentifiée (mode démo ou token expiré).';
         return false;
       }
-      statusEl.textContent = 'Envoi de la commande au serveur...';
+      if (statusEl) statusEl.textContent = 'Envoi de la commande au serveur...';
       try {
         const res = await fetch(`${API_BASE}/api/actions`, {
           method: 'POST',
@@ -1132,13 +1199,13 @@
         }
         const data = await res.json();
         if (!res.ok) {
-          statusEl.textContent = data.error || 'Action refusée.';
+          if (statusEl) statusEl.textContent = data.error || 'Action refusée.';
           return false;
         }
-        statusEl.textContent = `Commande envoyée (${payload.action} sur ${payload.player}).`;
+        if (statusEl) statusEl.textContent = `Commande envoyée (${payload.action} sur ${payload.player}).`;
         return true;
       } catch {
-        statusEl.textContent = 'Erreur réseau lors de l’envoi.';
+        if (statusEl) statusEl.textContent = 'Erreur réseau lors de l’envoi.';
         return false;
       }
     }
@@ -1194,6 +1261,104 @@
           durationMinutes
         }, status);
       });
+    });
+
+    document.getElementById('srv-start').addEventListener('click', () =>
+      postCommand({ player: 'SERVER', container: 'SERVER', action: 'SERVER_RENEW', reason: 'Start / Sync' }, document.getElementById('srv-status'))
+    );
+    document.getElementById('srv-stop').addEventListener('click', () =>
+      postCommand({ player: 'SERVER', container: 'SERVER', action: 'SERVER_STOP', reason: 'Stop' }, document.getElementById('srv-status'))
+    );
+    document.getElementById('srv-restart').addEventListener('click', () =>
+      postCommand({ player: 'SERVER', container: 'SERVER', action: 'SERVER_RESTART', reason: 'Restart' }, document.getElementById('srv-status'))
+    );
+    document.getElementById('srv-renew').addEventListener('click', () =>
+      postCommand({ player: 'SERVER', container: 'SERVER', action: 'SERVER_RENEW', reason: 'Renew' }, document.getElementById('srv-status'))
+    );
+
+    document.getElementById('console-send').addEventListener('click', async () => {
+      const inp = document.getElementById('console-input');
+      const cmd = inp.value.trim();
+      if (!cmd) return;
+      await postCommand({ player: 'CONSOLE', container: 'CONSOLE', action: 'CONSOLE_CMD', reason: cmd }, null);
+      inp.value = '';
+      setTimeout(refreshConsole, 400);
+    });
+
+    async function refreshConsole() {
+      const token = sessionStorage.getItem(K_TOKEN);
+      if (!token) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/console/log`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) return;
+        const data = await res.json();
+        const lines = Array.isArray(data.lines) ? data.lines.map((x) => x.line).join('\n') : '';
+        document.getElementById('console-output').textContent = lines || 'Aucun log console reçu.';
+      } catch (_) {}
+    }
+
+    async function loadFiles(dir = '') {
+      const token = sessionStorage.getItem(K_TOKEN);
+      if (!token) return;
+      currentFileDir = dir;
+      document.getElementById('files-path-label').textContent = `Dossier courant : /${dir}`;
+      try {
+        const res = await fetch(`${API_BASE}/api/files?path=${encodeURIComponent(dir)}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const data = await res.json();
+        const tbody = document.getElementById('files-list');
+        if (!res.ok) {
+          tbody.innerHTML = `<tr><td colspan="3" class="muted">${esc(data.error || 'Indisponible')}</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = (data.entries || []).map((e) => `
+          <tr style="cursor:pointer;" data-entry-name="${esc(e.name)}" data-entry-dir="${e.isDir ? '1' : '0'}">
+            <td><strong>${esc(e.name)}</strong></td>
+            <td><span class="badge ${e.isDir ? 'blue' : ''}">${e.isDir ? 'DOSSIER' : 'FICHIER'}</span></td>
+            <td class="mono">${e.isDir ? '-' : fmt(e.size) + ' o'}</td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('tr[data-entry-name]').forEach((tr) => {
+          tr.addEventListener('click', async () => {
+            const name = tr.dataset.entryName;
+            const isDir = tr.dataset.entryDir === '1';
+            const nextPath = currentFileDir ? `${currentFileDir}/${name}` : name;
+            if (isDir) {
+              loadFiles(nextPath);
+            } else {
+              const r = await fetch(`${API_BASE}/api/files/read?path=${encodeURIComponent(nextPath)}`, {
+                headers: { Authorization: `Bearer ${token}` }
+              });
+              const j = await r.json();
+              if (r.ok) {
+                currentFilePath = nextPath;
+                document.getElementById('files-editing').textContent = `Édition : /${currentFilePath}`;
+                document.getElementById('files-editor').value = j.content || '';
+              }
+            }
+          });
+        });
+      } catch (_) {}
+    }
+
+    document.getElementById('files-up').addEventListener('click', () => {
+      if (!currentFileDir) return;
+      const parts = currentFileDir.split('/').filter(Boolean);
+      parts.pop();
+      loadFiles(parts.join('/'));
+    });
+
+    document.getElementById('files-save').addEventListener('click', async () => {
+      const token = sessionStorage.getItem(K_TOKEN);
+      if (!token || !currentFilePath) return;
+      await fetch(`${API_BASE}/api/files/write`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ path: currentFilePath, content: document.getElementById('files-editor').value })
+      });
+      document.getElementById('files-editing').textContent = `Sauvegardé : /${currentFilePath}`;
     });
 
     document.getElementById('inv-add-btn').addEventListener('click', () => sendInventoryAction('ADD'));
@@ -1297,7 +1462,7 @@
       const lBody = document.getElementById('mod-logs-table');
       lBody.innerHTML = logs.length ? logs.map((ev) => {
         const h = new Date(Number(ev.ts || Date.now())).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const cls = ['BAN', 'KICK'].includes(ev.type) ? 'err' : (['MUTE', 'TOPLUCK', 'WARN_DISCORD'].includes(ev.type) ? 'warn' : 'blue');
+        const cls = ['BAN', 'KICK', 'SERVER_STOP'].includes(ev.type) ? 'err' : (['MUTE', 'TOPLUCK', 'WARN_DISCORD'].includes(ev.type) ? 'warn' : 'blue');
         const resume = ev.chatMessage || `${ev.type} sur ${ev.target} par ${ev.by} (${ev.reason || ''})`;
         return `
           <tr>
@@ -1334,6 +1499,8 @@
         document.querySelectorAll('.view').forEach((x) => x.classList.remove('active'));
         b.classList.add('active');
         document.getElementById('view-' + b.dataset.view).classList.add('active');
+        if (b.dataset.view === 'console') refreshConsole();
+        if (b.dataset.view === 'files') loadFiles(currentFileDir);
       });
     });
 
@@ -1347,7 +1514,7 @@
     });
 
     function esc(v) {
-      return String(v ?? '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>').replace(/"/g, '"');
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
     function fmt(n) { return Number(n ?? 0).toLocaleString('fr-FR'); }
     function fmtUp(sec) {
@@ -1929,6 +2096,8 @@
           if (msg.type === 'telemetry' && msg.data) {
             setConn(true, 'En direct');
             render(msg.data, msg.retention);
+          } else if (msg.type === 'console' && Array.isArray(msg.lines)) {
+            document.getElementById('console-output').textContent = msg.lines.map((x) => x.line).join('\n');
           }
         } catch (_) {}
       };
