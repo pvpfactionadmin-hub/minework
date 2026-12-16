@@ -47,7 +47,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -55,14 +54,14 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SuiteManager implements Listener {
 
     private static final String SHOP_GUI = ChatColor.DARK_GREEN + "Boutique MineWork";
-    private static final String AH_GUI = ChatColor.DARK_BLUE + "Hôtel des Ventes";
-    private static final String CRATE_GUI = ChatColor.DARK_PURPLE + "Caisse Mystère";
+    private static final String AH_GUI = ChatColor.DARK_BLUE + "Hotel des Ventes";
 
     private static final Set<String> COMBAT_BLOCKED_CMDS = Set.of(
             "spawn", "home", "warp", "tpa", "enderchest"
     );
 
     private final MineWorkAgent plugin;
+    private final CrateManager crateManager;
     private final File dataFile;
     private FileConfiguration dataCfg;
 
@@ -78,7 +77,6 @@ public class SuiteManager implements Listener {
     private final Map<String, Location> portals = new ConcurrentHashMap<>();
     private final Map<UUID, Double> balances = new ConcurrentHashMap<>();
     private final List<AhListing> ahListings = new ArrayList<>();
-    private final Random random = new Random();
 
     private record FactionData(String name, UUID leader, Set<UUID> members, Set<String> claims, Location home) {}
     private final Map<String, FactionData> factions = new ConcurrentHashMap<>();
@@ -101,6 +99,8 @@ public class SuiteManager implements Listener {
         this.plugin = plugin;
         this.dataFile = new File(plugin.getDataFolder(), "suite-data.yml");
         loadData();
+        this.crateManager = new CrateManager(plugin);
+        Bukkit.getPluginManager().registerEvents(this.crateManager, plugin);
         setupTabHeaderFooter();
     }
 
@@ -188,6 +188,9 @@ public class SuiteManager implements Listener {
             }
         }
         holograms.clear();
+        if (crateManager != null) {
+            crateManager.shutdown();
+        }
         saveData();
     }
 
@@ -262,8 +265,24 @@ public class SuiteManager implements Listener {
         return exp != null && exp > System.currentTimeMillis();
     }
 
+    private ItemStack namedItem(Material mat, String name) {
+        ItemStack it = new ItemStack(mat);
+        ItemMeta meta = it.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(name);
+            it.setItemMeta(meta);
+        }
+        return it;
+    }
+
     public boolean handleCommand(CommandSender sender, String label, String[] args) {
         String cmd = label.toLowerCase(Locale.ROOT);
+
+        if (cmd.equals("crate")) {
+            if (!isEnabled("crates")) return true;
+            return crateManager.handleCommand(sender, args);
+        }
+
         if (!(sender instanceof Player p)) {
             if (cmd.equals("lookup")) {
                 sender.sendMessage(auditLogs.stream().limit(25).toList().toString());
@@ -278,7 +297,7 @@ public class SuiteManager implements Listener {
         }
 
         if (isEnabled("combatlog") && isInCombat(p.getUniqueId()) && COMBAT_BLOCKED_CMDS.contains(cmd)) {
-            p.sendMessage(ChatColor.RED + "Commande bloquée en combat !");
+            p.sendMessage(ChatColor.RED + "Commande bloquee en combat !");
             return true;
         }
 
@@ -291,13 +310,13 @@ public class SuiteManager implements Listener {
                 }
                 String key = p.getName().toLowerCase(Locale.ROOT);
                 if (authHashes.containsKey(key)) {
-                    p.sendMessage(ChatColor.RED + "Compte déjà enregistré. Utilise /login <mdp>.");
+                    p.sendMessage(ChatColor.RED + "Compte deja enregistre. Utilise /login <mdp>.");
                     return true;
                 }
                 authHashes.put(key, hashPassword(args[0]));
                 authenticated.add(p.getUniqueId());
                 saveData();
-                p.sendMessage(ChatColor.GREEN + "Compte enregistré et connecté.");
+                p.sendMessage(ChatColor.GREEN + "Compte enregistre et connecte.");
                 return true;
             }
             case "login" -> {
@@ -309,7 +328,7 @@ public class SuiteManager implements Listener {
                 String expected = authHashes.get(p.getName().toLowerCase(Locale.ROOT));
                 if (expected != null && expected.equals(hashPassword(args[0]))) {
                     authenticated.add(p.getUniqueId());
-                    p.sendMessage(ChatColor.GREEN + "Connexion réussie.");
+                    p.sendMessage(ChatColor.GREEN + "Connexion reussie.");
                 } else {
                     p.sendMessage(ChatColor.RED + "Mot de passe incorrect.");
                 }
@@ -319,33 +338,33 @@ public class SuiteManager implements Listener {
                 if (!isEnabled("essentials") || !p.isOp()) return true;
                 spawnLoc = p.getLocation();
                 saveData();
-                p.sendMessage(ChatColor.GREEN + "Spawn défini.");
+                p.sendMessage(ChatColor.GREEN + "Spawn defini.");
                 return true;
             }
             case "spawn" -> {
                 if (!isEnabled("essentials")) return true;
                 if (spawnLoc != null) p.teleport(spawnLoc);
-                else p.sendMessage(ChatColor.RED + "Aucun spawn défini.");
+                else p.sendMessage(ChatColor.RED + "Aucun spawn defini.");
                 return true;
             }
             case "sethome" -> {
                 if (!isEnabled("essentials")) return true;
                 homes.put(p.getUniqueId(), p.getLocation());
-                p.sendMessage(ChatColor.GREEN + "Home défini.");
+                p.sendMessage(ChatColor.GREEN + "Home defini.");
                 return true;
             }
             case "home" -> {
                 if (!isEnabled("essentials")) return true;
                 Location h = homes.get(p.getUniqueId());
                 if (h != null) p.teleport(h);
-                else p.sendMessage(ChatColor.RED + "Aucun home défini.");
+                else p.sendMessage(ChatColor.RED + "Aucun home defini.");
                 return true;
             }
             case "setwarp" -> {
                 if (!isEnabled("essentials") || !p.isOp() || args.length < 1) return true;
                 warps.put(args[0].toLowerCase(Locale.ROOT), p.getLocation());
                 saveData();
-                p.sendMessage(ChatColor.GREEN + "Warp " + args[0] + " créé.");
+                p.sendMessage(ChatColor.GREEN + "Warp " + args[0] + " cree.");
                 return true;
             }
             case "warp" -> {
@@ -360,8 +379,8 @@ public class SuiteManager implements Listener {
                 Player target = Bukkit.getPlayerExact(args[0]);
                 if (target != null && target.isOnline()) {
                     tpaRequests.put(target.getUniqueId(), p.getUniqueId());
-                    target.sendMessage(ChatColor.YELLOW + p.getName() + " demande à se téléporter à toi (/tpaccept).");
-                    p.sendMessage(ChatColor.GREEN + "Demande envoyée.");
+                    target.sendMessage(ChatColor.YELLOW + p.getName() + " demande a se teleporter a toi (/tpaccept).");
+                    p.sendMessage(ChatColor.GREEN + "Demande envoyee.");
                 } else {
                     p.sendMessage(ChatColor.RED + "Joueur introuvable.");
                 }
@@ -373,7 +392,7 @@ public class SuiteManager implements Listener {
                 Player reqP = reqId != null ? Bukkit.getPlayer(reqId) : null;
                 if (reqP != null && reqP.isOnline()) {
                     reqP.teleport(p.getLocation());
-                    p.sendMessage(ChatColor.GREEN + "Téléportation acceptée.");
+                    p.sendMessage(ChatColor.GREEN + "Teleportation acceptee.");
                 }
                 return true;
             }
@@ -399,7 +418,7 @@ public class SuiteManager implements Listener {
                 if (!isEnabled("essentials") || !p.isOp() || args.length < 1) return true;
                 try {
                     p.setGameMode(GameMode.valueOf(args[0].toUpperCase(Locale.ROOT)));
-                    p.sendMessage(ChatColor.GREEN + "Gamemode mis à jour.");
+                    p.sendMessage(ChatColor.GREEN + "Gamemode mis a jour.");
                 } catch (IllegalArgumentException e) {
                     p.sendMessage(ChatColor.RED + "Gamemode invalide.");
                 }
@@ -409,14 +428,14 @@ public class SuiteManager implements Listener {
                 if (!isEnabled("essentials") || !p.isOp()) return true;
                 p.setHealth(20.0);
                 p.setFoodLevel(20);
-                p.sendMessage(ChatColor.GREEN + "Soigné.");
+                p.sendMessage(ChatColor.GREEN + "Soigne.");
                 return true;
             }
             case "feed" -> {
                 if (!isEnabled("essentials") || !p.isOp()) return true;
                 p.setFoodLevel(20);
                 p.setSaturation(20f);
-                p.sendMessage(ChatColor.GREEN + "Rassasié.");
+                p.sendMessage(ChatColor.GREEN + "Rassasie.");
                 return true;
             }
             case "enderchest" -> {
@@ -452,8 +471,8 @@ public class SuiteManager implements Listener {
                 if (amt > 0 && bal >= amt) {
                     balances.put(p.getUniqueId(), bal - amt);
                     balances.put(target.getUniqueId(), getBalance(target.getUniqueId()) + amt);
-                    p.sendMessage(ChatColor.GREEN + "Envoyé " + amt + "$ à " + target.getName());
-                    target.sendMessage(ChatColor.GREEN + "Reçu " + amt + "$ de " + p.getName());
+                    p.sendMessage(ChatColor.GREEN + "Envoye " + amt + "$ a " + target.getName());
+                    target.sendMessage(ChatColor.GREEN + "Recu " + amt + "$ de " + p.getName());
                 } else {
                     p.sendMessage(ChatColor.RED + "Fonds insuffisants.");
                 }
@@ -474,7 +493,7 @@ public class SuiteManager implements Listener {
                 if (!isEnabled("shop")) return true;
                 Inventory inv = Bukkit.createInventory(null, 9, SHOP_GUI);
                 inv.setItem(0, namedItem(Material.DIAMOND, ChatColor.AQUA + "Acheter 1 Diamant (100$)"));
-                inv.setItem(1, namedItem(Material.GOLDEN_APPLE, ChatColor.GOLD + "Acheter 1 Pomme dorée (50$)"));
+                inv.setItem(1, namedItem(Material.GOLDEN_APPLE, ChatColor.GOLD + "Acheter 1 Pomme doree (50$)"));
                 inv.setItem(2, namedItem(Material.COBBLESTONE, ChatColor.GRAY + "Vendre 64 Cobblestone (+20$)"));
                 p.openInventory(inv);
                 return true;
@@ -494,7 +513,7 @@ public class SuiteManager implements Listener {
                         int id = ahListings.size() + 1;
                         ahListings.add(new AhListing(id, p.getUniqueId(), p.getName(), hand.clone(), price));
                         p.getInventory().setItemInMainHand(null);
-                        p.sendMessage(ChatColor.GREEN + "Objet mis en vente à " + price + "$.");
+                        p.sendMessage(ChatColor.GREEN + "Objet mis en vente a " + price + "$.");
                     }
                     return true;
                 }
@@ -512,20 +531,13 @@ public class SuiteManager implements Listener {
                 p.openInventory(inv);
                 return true;
             }
-            case "crate" -> {
-                if (!isEnabled("crates")) return true;
-                Inventory inv = Bukkit.createInventory(null, 9, CRATE_GUI);
-                inv.setItem(4, namedItem(Material.ENDER_CHEST, ChatColor.LIGHT_PURPLE + "Ouvrir Caisse Mystère"));
-                p.openInventory(inv);
-                return true;
-            }
             case "f" -> {
                 if (!isEnabled("factions") || args.length < 1) return true;
                 String sub = args[0].toLowerCase(Locale.ROOT);
                 if (sub.equals("create") && args.length >= 2) {
                     String fn = args[1];
                     factions.put(fn.toLowerCase(Locale.ROOT), new FactionData(fn, p.getUniqueId(), new HashSet<>(List.of(p.getUniqueId())), new HashSet<>(), p.getLocation()));
-                    p.sendMessage(ChatColor.GREEN + "Faction " + fn + " créée.");
+                    p.sendMessage(ChatColor.GREEN + "Faction " + fn + " creee.");
                 } else if (sub.equals("claim")) {
                     String fn = getFactionOf(p.getUniqueId()).toLowerCase(Locale.ROOT);
                     FactionData fd = factions.get(fn);
@@ -545,13 +557,13 @@ public class SuiteManager implements Listener {
                 String rn = args[1].toLowerCase(Locale.ROOT);
                 Location l = p.getLocation();
                 regions.put(rn, new RegionData(rn, l.clone().add(-10, -10, -10), l.clone().add(10, 20, 10), false, false));
-                p.sendMessage(ChatColor.GREEN + "Région " + rn + " créée autour de ta position.");
+                p.sendMessage(ChatColor.GREEN + "Region " + rn + " creee autour de ta position.");
                 return true;
             }
             case "portal" -> {
                 if (!isEnabled("portals") || !p.isOp() || args.length < 2) return true;
                 portals.put(args[1].toLowerCase(Locale.ROOT), p.getLocation());
-                p.sendMessage(ChatColor.GREEN + "Portail " + args[1] + " défini ici.");
+                p.sendMessage(ChatColor.GREEN + "Portail " + args[1] + " defini ici.");
                 return true;
             }
             case "holo" -> {
@@ -565,7 +577,7 @@ public class SuiteManager implements Listener {
                     stand.setCustomName(text);
                 });
                 holograms.computeIfAbsent(name, k -> new ArrayList<>()).add(as);
-                p.sendMessage(ChatColor.GREEN + "Hologramme " + name + " créé.");
+                p.sendMessage(ChatColor.GREEN + "Hologramme " + name + " cree.");
                 return true;
             }
             case "pregen" -> {
@@ -599,66 +611,60 @@ public class SuiteManager implements Listener {
                             w.getChunkAt(c[0], c[1]).load(true);
                         }
                         if (idx >= coords.size() && pregenTask != null) {
-                            p.sendMessage(ChatColor.GREEN + "Pré-génération terminée (" + coords.size() + " chunks).");
+                            p.sendMessage(ChatColor.GREEN + "Pre-generation terminee (" + coords.size() + " chunks).");
                             pregenTask.cancel();
                             pregenTask = null;
                         }
                     }
-                }, 1L, 2L);
-                p.sendMessage(ChatColor.YELLOW + "Pré-génération lancée (" + coords.size() + " chunks).");
+                }, 1L, 1L);
                 return true;
             }
             case "mwset" -> {
                 if (!isEnabled("worldedit") || !p.isOp() || args.length < 1) return true;
                 Material mat = Material.matchMaterial(args[0].toUpperCase(Locale.ROOT));
-                if (mat == null || !mat.isBlock()) return true;
-                Location b = p.getLocation().getBlock().getLocation();
-                List<BlockState> states = new ArrayList<>();
+                if (mat == null || !mat.isBlock()) {
+                    p.sendMessage(ChatColor.RED + "Bloc invalide.");
+                    return true;
+                }
+                Location base = p.getLocation();
+                World w = base.getWorld();
+                if (w == null) return true;
+                List<BlockState> snapshot = new ArrayList<>();
                 for (int dx = -2; dx <= 2; dx++) {
-                    for (int dy = -1; dy <= 1; dy++) {
+                    for (int dy = -1; dy <= 2; dy++) {
                         for (int dz = -2; dz <= 2; dz++) {
-                            Block target = b.clone().add(dx, dy, dz).getBlock();
-                            states.add(target.getState());
-                            target.setType(mat, false);
+                            Block b = w.getBlockAt(base.getBlockX() + dx, base.getBlockY() + dy, base.getBlockZ() + dz);
+                            snapshot.add(b.getState());
+                            b.setType(mat, false);
                         }
                     }
                 }
-                undoStack.computeIfAbsent(p.getUniqueId(), k -> new ArrayDeque<>()).push(states);
-                p.sendMessage(ChatColor.GREEN + "Zone remplie avec " + mat.name() + ".");
+                undoStack.computeIfAbsent(p.getUniqueId(), k -> new ArrayDeque<>()).push(snapshot);
+                p.sendMessage(ChatColor.GREEN + "Zone remplie en " + mat.name() + ".");
                 return true;
             }
             case "mwundo" -> {
                 if (!isEnabled("worldedit") || !p.isOp()) return true;
-                Deque<List<BlockState>> dq = undoStack.get(p.getUniqueId());
-                if (dq != null && !dq.isEmpty()) {
-                    List<BlockState> batch = dq.pop();
-                    for (BlockState st : batch) {
-                        st.update(true, false);
-                    }
-                    p.sendMessage(ChatColor.GREEN + "Undo appliqué (" + batch.size() + " blocs).");
+                Deque<List<BlockState>> stack = undoStack.get(p.getUniqueId());
+                if (stack == null || stack.isEmpty()) {
+                    p.sendMessage(ChatColor.RED + "Rien a annuler.");
+                    return true;
                 }
+                for (BlockState st : stack.pop()) {
+                    st.update(true, false);
+                }
+                p.sendMessage(ChatColor.GREEN + "Dernier remplissage annule.");
                 return true;
             }
             case "lookup" -> {
                 if (!isEnabled("audit") || !p.isOp()) return true;
-                auditLogs.stream().skip(Math.max(0, auditLogs.size() - 10))
-                        .forEach(l -> p.sendMessage(ChatColor.GRAY + l));
+                auditLogs.stream().limit(15).forEach(line -> p.sendMessage(ChatColor.GRAY + line));
                 return true;
             }
             default -> {
                 return false;
             }
         }
-    }
-
-    private ItemStack namedItem(Material mat, String name) {
-        ItemStack it = new ItemStack(mat, 1);
-        ItemMeta meta = it.getItemMeta();
-        if (meta != null) {
-            meta.setDisplayName(name);
-            it.setItemMeta(meta);
-        }
-        return it;
     }
 
     @EventHandler
@@ -668,187 +674,158 @@ public class SuiteManager implements Listener {
             authenticated.remove(p.getUniqueId());
             p.sendMessage(ChatColor.YELLOW + "Utilise /login <mdp> ou /register <mdp> <mdp>.");
         }
-        if (isEnabled("essentials") && spawnLoc != null) {
-            p.teleport(spawnLoc);
-        }
+        balances.putIfAbsent(p.getUniqueId(), 1000.0);
+        lastMoveLoc.put(p.getUniqueId(), p.getLocation());
+        logAudit("JOIN " + p.getName());
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         Player p = e.getPlayer();
+        authenticated.remove(p.getUniqueId());
+        lastMoveLoc.remove(p.getUniqueId());
         if (isEnabled("combatlog") && isInCombat(p.getUniqueId())) {
             p.setHealth(0.0);
-            Bukkit.broadcastMessage(ChatColor.RED + p.getName() + " s'est déconnecté en combat !");
+            logAudit("COMBAT_LOG " + p.getName());
         }
-        authenticated.remove(p.getUniqueId());
-        lastAttackMs.remove(p.getUniqueId());
-        lastMoveLoc.remove(p.getUniqueId());
-        combatUntil.remove(p.getUniqueId());
+        logAudit("QUIT " + p.getName());
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onPreprocess(PlayerCommandPreprocessEvent e) {
+        if (!isEnabled("auth")) return;
+        Player p = e.getPlayer();
+        String msg = e.getMessage().toLowerCase(Locale.ROOT);
+        if (!authenticated.contains(p.getUniqueId()) && !msg.startsWith("/login") && !msg.startsWith("/register")) {
+            e.setCancelled(true);
+            p.sendMessage(ChatColor.RED + "Connecte-toi d'abord avec /login ou /register.");
+        }
     }
 
     @EventHandler
-    public void onRespawn(PlayerRespawnEvent e) {
-        if (isEnabled("essentials") && spawnLoc != null) {
-            e.setRespawnLocation(spawnLoc);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
     public void onChat(AsyncPlayerChatEvent e) {
+        if (!isEnabled("chat")) return;
         Player p = e.getPlayer();
         if (isEnabled("auth") && !authenticated.contains(p.getUniqueId())) {
             e.setCancelled(true);
             return;
         }
-        if (isEnabled("chat")) {
-            String fac = getFactionOf(p.getUniqueId());
-            String prefix = "Aucune".equals(fac) ? "" : ChatColor.GOLD + "[" + fac + "] ";
-            e.setFormat(prefix + ChatColor.WHITE + "%1$s" + ChatColor.DARK_GRAY + " » " + ChatColor.GRAY + "%2$s");
-        }
+        String fac = getFactionOf(p.getUniqueId());
+        String prefix = "Aucune".equals(fac) ? "" : ChatColor.AQUA + "[" + fac + "] ";
+        e.setFormat(prefix + ChatColor.WHITE + "%1$s" + ChatColor.DARK_GRAY + " » " + ChatColor.GRAY + "%2$s");
     }
 
     @EventHandler
-    public void onPreprocess(PlayerCommandPreprocessEvent e) {
-        Player p = e.getPlayer();
-        if (isEnabled("auth") && !authenticated.contains(p.getUniqueId())) {
-            String raw = e.getMessage().toLowerCase(Locale.ROOT);
-            if (!raw.startsWith("/login") && !raw.startsWith("/register")) {
-                e.setCancelled(true);
+    public void onDamage(EntityDamageByEntityEvent e) {
+        if (!isEnabled("combatlog")) return;
+        if (e.getDamager() instanceof Player atk && e.getEntity() instanceof Player vic) {
+            long until = System.currentTimeMillis() + 15_000L;
+            combatUntil.put(atk.getUniqueId(), until);
+            combatUntil.put(vic.getUniqueId(), until);
+
+            if (isEnabled("anticheat")) {
+                long now = System.currentTimeMillis();
+                Long prev = lastAttackMs.put(atk.getUniqueId(), now);
+                if (prev != null && (now - prev) < 65L) {
+                    logAudit("AC_FAST_HIT " + atk.getName() + " (" + (now - prev) + "ms)");
+                }
             }
         }
-        logAudit("CMD " + p.getName() + ": " + e.getMessage());
     }
 
     @EventHandler
     public void onMove(PlayerMoveEvent e) {
         Player p = e.getPlayer();
-        if (isEnabled("auth") && !authenticated.contains(p.getUniqueId()) && e.getFrom().distanceSquared(e.getTo()) > 0.001) {
-            e.setTo(e.getFrom());
+        if (isEnabled("auth") && !authenticated.contains(p.getUniqueId())) {
+            if (e.getFrom().getX() != e.getTo().getX() || e.getFrom().getZ() != e.getTo().getZ()) {
+                e.setTo(e.getFrom());
+            }
             return;
         }
         if (isEnabled("portals")) {
-            for (Location dest : portals.values()) {
-                if (dest.getWorld() != null && p.getWorld().equals(dest.getWorld()) && p.getLocation().distanceSquared(dest) < 4.0) {
-                    if (spawnLoc != null) p.teleport(spawnLoc);
+            for (Map.Entry<String, Location> en : portals.entrySet()) {
+                Location pl = en.getValue();
+                if (pl.getWorld() != null && pl.getWorld().equals(p.getWorld()) && pl.distanceSquared(p.getLocation()) < 2.25) {
+                    p.teleport(pl.clone().add(0, 1, 0));
+                    p.sendMessage(ChatColor.LIGHT_PURPLE + "Teleporte via le portail " + en.getKey() + ".");
                     break;
                 }
             }
         }
-        if (isEnabled("anticheat")) {
-            Location prev = lastMoveLoc.put(p.getUniqueId(), p.getLocation().clone());
-            if (prev != null && prev.getWorld() != null && prev.getWorld().equals(p.getWorld()) && !p.isFlying() && !p.isGliding()) {
-                double dist = Math.hypot(p.getLocation().getX() - prev.getX(), p.getLocation().getZ() - prev.getZ());
-                if (dist > 1.35) {
-                    plugin.getLogger().warning("[ANTICHEAT] Déplacement rapide suspect : " + p.getName());
+        if (isEnabled("anticheat") && !p.isFlying() && p.getGameMode() == GameMode.SURVIVAL) {
+            Location prev = lastMoveLoc.put(p.getUniqueId(), p.getLocation());
+            if (prev != null && prev.getWorld() != null && prev.getWorld().equals(p.getWorld())) {
+                double dx = p.getLocation().getX() - prev.getX();
+                double dz = p.getLocation().getZ() - prev.getZ();
+                double horiz = Math.hypot(dx, dz);
+                if (horiz > 1.35) {
+                    logAudit("AC_SPEED " + p.getName() + " dist=" + String.format(Locale.US, "%.2f", horiz));
                 }
             }
         }
     }
 
     @EventHandler
-    public void onDamage(EntityDamageByEntityEvent e) {
-        if (e.getDamager() instanceof Player atk && e.getEntity() instanceof Player vic) {
-            if (isEnabled("combatlog")) {
-                long exp = System.currentTimeMillis() + 15_000L;
-                combatUntil.put(atk.getUniqueId(), exp);
-                combatUntil.put(vic.getUniqueId(), exp);
-            }
-            if (isEnabled("anticheat")) {
-                long now = System.currentTimeMillis();
-                Long prev = lastAttackMs.put(atk.getUniqueId(), now);
-                if (prev != null && (now - prev) < 80L) {
-                    plugin.getLogger().warning("[ANTICHEAT] CPS/Attaque rapide suspecte : " + atk.getName());
-                }
-            }
+    public void onRespawn(PlayerRespawnEvent e) {
+        if (spawnLoc != null && spawnLoc.getWorld() != null) {
+            e.setRespawnLocation(spawnLoc);
         }
     }
 
     @EventHandler
-    public void onBreak(BlockBreakEvent e) {
-        Player p = e.getPlayer();
-        if (isEnabled("regions")) {
-            for (RegionData r : regions.values()) {
-                if (!r.build && inside(e.getBlock().getLocation(), r.pos1, r.pos2) && !p.isOp()) {
-                    e.setCancelled(true);
-                    return;
-                }
-            }
-        }
-        logAudit("BREAK " + p.getName() + " " + e.getBlock().getType());
+    public void onBlockBreak(BlockBreakEvent e) {
+        logAudit("BREAK " + e.getPlayer().getName() + " " + e.getBlock().getType());
     }
 
     @EventHandler
-    public void onPlace(BlockPlaceEvent e) {
-        Player p = e.getPlayer();
-        if (isEnabled("regions")) {
-            for (RegionData r : regions.values()) {
-                if (!r.build && inside(e.getBlock().getLocation(), r.pos1, r.pos2) && !p.isOp()) {
-                    e.setCancelled(true);
-                    return;
-                }
-            }
-        }
-        logAudit("PLACE " + p.getName() + " " + e.getBlock().getType());
-    }
-
-    private boolean inside(Location loc, Location a, Location b) {
-        if (loc.getWorld() == null || a.getWorld() == null || b.getWorld() == null) return false;
-        if (!loc.getWorld().equals(a.getWorld()) || !loc.getWorld().equals(b.getWorld())) return false;
-        double x = loc.getX(), y = loc.getY(), z = loc.getZ();
-        return x >= Math.min(a.getX(), b.getX()) && x <= Math.max(a.getX(), b.getX())
-                && y >= Math.min(a.getY(), b.getY()) && y <= Math.max(a.getY(), b.getY())
-                && z >= Math.min(a.getZ(), b.getZ()) && z <= Math.max(a.getZ(), b.getZ());
-    }
-
-    @EventHandler
-    public void onGuiClick(InventoryClickEvent e) {
-        if (!(e.getWhoClicked() instanceof Player p)) return;
-        String title = e.getView().getTitle();
-        if (title.equals(SHOP_GUI)) {
-            e.setCancelled(true);
-            double bal = getBalance(p.getUniqueId());
-            if (e.getRawSlot() == 0 && bal >= 100) {
-                balances.put(p.getUniqueId(), bal - 100);
-                p.getInventory().addItem(new ItemStack(Material.DIAMOND, 1));
-                p.sendMessage(ChatColor.GREEN + "Acheté 1 Diamant.");
-            } else if (e.getRawSlot() == 1 && bal >= 50) {
-                balances.put(p.getUniqueId(), bal - 50);
-                p.getInventory().addItem(new ItemStack(Material.GOLDEN_APPLE, 1));
-                p.sendMessage(ChatColor.GREEN + "Acheté 1 Pomme dorée.");
-            } else if (e.getRawSlot() == 2 && p.getInventory().contains(Material.COBBLESTONE, 64)) {
-                p.getInventory().removeItem(new ItemStack(Material.COBBLESTONE, 64));
-                balances.put(p.getUniqueId(), bal + 20);
-                p.sendMessage(ChatColor.GREEN + "Vendu 64 Cobblestone (+20$).");
-            }
-        } else if (title.equals(AH_GUI)) {
-            e.setCancelled(true);
-            int slot = e.getRawSlot();
-            if (slot >= 0 && slot < ahListings.size()) {
-                AhListing l = ahListings.get(slot);
-                double bal = getBalance(p.getUniqueId());
-                if (bal >= l.price) {
-                    balances.put(p.getUniqueId(), bal - l.price);
-                    balances.put(l.seller, getBalance(l.seller) + l.price);
-                    p.getInventory().addItem(l.item.clone());
-                    ahListings.remove(slot);
-                    p.sendMessage(ChatColor.GREEN + "Achat effectué.");
-                    p.closeInventory();
-                }
-            }
-        } else if (title.equals(CRATE_GUI) && e.getRawSlot() == 4) {
-            e.setCancelled(true);
-            Material[] pool = {Material.DIAMOND, Material.EMERALD, Material.GOLDEN_APPLE, Material.ANCIENT_DEBRIS};
-            Material pick = pool[random.nextInt(pool.length)];
-            p.getInventory().addItem(new ItemStack(pick, 1));
-            p.sendMessage(ChatColor.LIGHT_PURPLE + "Tu as gagné : " + pick.name() + " !");
-            p.closeInventory();
-        }
+    public void onBlockPlace(BlockPlaceEvent e) {
+        logAudit("PLACE " + e.getPlayer().getName() + " " + e.getBlock().getType());
     }
 
     @EventHandler
     public void onInteract(PlayerInteractEvent e) {
         if (isEnabled("auth") && !authenticated.contains(e.getPlayer().getUniqueId())) {
             e.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onInvClick(InventoryClickEvent e) {
+        if (!(e.getWhoClicked() instanceof Player p)) return;
+        String title = e.getView().getTitle();
+        if (SHOP_GUI.equals(title)) {
+            e.setCancelled(true);
+            ItemStack clicked = e.getCurrentItem();
+            if (clicked == null || clicked.getType().isAir()) return;
+            double bal = getBalance(p.getUniqueId());
+            if (clicked.getType() == Material.DIAMOND && bal >= 100.0) {
+                balances.put(p.getUniqueId(), bal - 100.0);
+                p.getInventory().addItem(new ItemStack(Material.DIAMOND, 1));
+                p.sendMessage(ChatColor.GREEN + "Achete 1 Diamant.");
+            } else if (clicked.getType() == Material.GOLDEN_APPLE && bal >= 50.0) {
+                balances.put(p.getUniqueId(), bal - 50.0);
+                p.getInventory().addItem(new ItemStack(Material.GOLDEN_APPLE, 1));
+                p.sendMessage(ChatColor.GREEN + "Achete 1 Pomme doree.");
+            } else if (clicked.getType() == Material.COBBLESTONE && p.getInventory().containsAtLeast(new ItemStack(Material.COBBLESTONE), 64)) {
+                p.getInventory().removeItem(new ItemStack(Material.COBBLESTONE, 64));
+                balances.put(p.getUniqueId(), bal + 20.0);
+                p.sendMessage(ChatColor.GREEN + "Vendu 64 Cobblestone (+20$).");
+            }
+        } else if (AH_GUI.equals(title)) {
+            e.setCancelled(true);
+            int slot = e.getRawSlot();
+            if (slot >= 0 && slot < ahListings.size()) {
+                AhListing l = ahListings.get(slot);
+                double bal = getBalance(p.getUniqueId());
+                if (!l.seller.equals(p.getUniqueId()) && bal >= l.price) {
+                    balances.put(p.getUniqueId(), bal - l.price);
+                    balances.put(l.seller, getBalance(l.seller) + l.price);
+                    p.getInventory().addItem(l.item.clone());
+                    ahListings.remove(slot);
+                    p.closeInventory();
+                    p.sendMessage(ChatColor.GREEN + "Objet achete pour " + l.price + "$.");
+                }
+            }
         }
     }
 }
