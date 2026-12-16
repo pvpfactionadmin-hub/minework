@@ -414,6 +414,18 @@ public class CrateManager implements Listener {
         }, 5L, 2L);
     }
 
+    private Particle resolveParticle(String primary, String fallback) {
+        try {
+            return Particle.valueOf(primary);
+        } catch (IllegalArgumentException ignored) {
+            try {
+                return Particle.valueOf(fallback);
+            } catch (IllegalArgumentException ignored2) {
+                return Particle.FLAME;
+            }
+        }
+    }
+
     private void spawnAmbientParticles(Location blockLoc, String crateId) {
         World w = blockLoc.getWorld();
         if (w == null) return;
@@ -424,10 +436,10 @@ public class CrateManager implements Listener {
 
         switch (crateId) {
             case "dragon" -> w.spawnParticle(Particle.FLAME, orbit, 2, 0.02, 0.04, 0.02, 0.01);
-            case "legendary" -> w.spawnParticle(Particle.TOTEM_OF_UNDYING, orbit, 1, 0.05, 0.08, 0.05, 0.02);
+            case "legendary" -> w.spawnParticle(resolveParticle("TOTEM_OF_UNDYING", "TOTEM"), orbit, 1, 0.05, 0.08, 0.05, 0.02);
             case "epic" -> w.spawnParticle(Particle.SOUL_FIRE_FLAME, orbit, 2, 0.02, 0.04, 0.02, 0.01);
             case "rare" -> w.spawnParticle(Particle.GLOW, orbit, 2, 0.04, 0.04, 0.04, 0.01);
-            default -> w.spawnParticle(Particle.HAPPY_VILLAGER, orbit, 1, 0.05, 0.05, 0.05, 0.01);
+            default -> w.spawnParticle(resolveParticle("HAPPY_VILLAGER", "VILLAGER_HAPPY"), orbit, 1, 0.05, 0.05, 0.05, 0.01);
         }
     }
 
@@ -971,9 +983,9 @@ public class CrateManager implements Listener {
         if (m == null || m.get("world") == null) return null;
         World w = Bukkit.getWorld(String.valueOf(m.get("world")));
         if (w == null) return null;
-        int x = ((Number) m.getOrDefault("x", 0)).intValue();
-        int y = ((Number) m.getOrDefault("y", 64)).intValue();
-        int z = ((Number) m.getOrDefault("z", 0)).intValue();
+        int x = m.get("x") instanceof Number n ? n.intValue() : 0;
+        int y = m.get("y") instanceof Number n ? n.intValue() : 64;
+        int z = m.get("z") instanceof Number n ? n.intValue() : 0;
         return new Location(w, x, y, z);
     }
 
