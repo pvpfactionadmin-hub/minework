@@ -1,12 +1,12 @@
 name: MineWorkAgent
-version: 1.3.0
+version: 1.4.0
 main: fr.minework.agent.MineWorkAgent
 api-version: '1.20'
 commands:
   ban:
     description: Bannir un joueur
   unban:
-    description: Débannir un joueur
+    description: Debannir un joueur
   kick:
     description: Expulser un joueur
   mute:
@@ -14,7 +14,7 @@ commands:
   unmute:
     description: Unmute un joueur
   vanish:
-    description: Activer ou désactiver le vanish
+    description: Activer ou desactiver le vanish
   topluck:
     description: Ouvrir l'interface Topluck d'un joueur
   register:
@@ -22,25 +22,25 @@ commands:
   login:
     description: Se connecter au compte
   spawn:
-    description: Téléporter au spawn
+    description: Teleporter au spawn
   setspawn:
-    description: Définir le spawn
+    description: Definir le spawn
   sethome:
-    description: Définir sa maison
+    description: Definir sa maison
   home:
-    description: Téléporter à sa maison
+    description: Teleporter a sa maison
   setwarp:
-    description: Créer un warp
+    description: Creer un warp
   warp:
-    description: Téléporter à un warp
+    description: Teleporter a un warp
   tpa:
-    description: Demander une téléportation
+    description: Demander une teleportation
   tpaccept:
     description: Accepter une demande de TP
   msg:
-    description: Envoyer un message privé
+    description: Envoyer un message prive
   fly:
-    description: Activer ou désactiver le vol
+    description: Activer ou desactiver le vol
   gamemode:
     description: Changer le mode de jeu
   heal:
@@ -60,19 +60,20 @@ commands:
   shop:
     description: Ouvrir la boutique
   ah:
-    description: Ouvrir l'hôtel des ventes
+    description: Ouvrir l'hotel des ventes
   crate:
-    description: Ouvrir une caisse
+    description: Gestion, apercu et ouverture des caisses
+    usage: /crate [preview|key|setblock|additem|setchance|removeitem|reload] <args>
   f:
     description: Commandes de faction
   rg:
-    description: Commandes de régions
+    description: Commandes de regions
   portal:
     description: Commandes de portails
   holo:
     description: Commandes d'hologrammes
   pregen:
-    description: Pré-générer des chunks
+    description: Pre-generer des chunks
   mwset:
     description: Remplir une zone autour du joueur
   mwundo:
