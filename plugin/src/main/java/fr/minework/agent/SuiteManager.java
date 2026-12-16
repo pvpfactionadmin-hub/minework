@@ -209,11 +209,11 @@ public class SuiteManager implements Listener {
         if (m == null || m.get("world") == null) return null;
         World w = Bukkit.getWorld(String.valueOf(m.get("world")));
         if (w == null) return null;
-        double x = ((Number) m.getOrDefault("x", 0.0)).doubleValue();
-        double y = ((Number) m.getOrDefault("y", 64.0)).doubleValue();
-        double z = ((Number) m.getOrDefault("z", 0.0)).doubleValue();
-        float yaw = ((Number) m.getOrDefault("yaw", 0.0f)).floatValue();
-        float pitch = ((Number) m.getOrDefault("pitch", 0.0f)).floatValue();
+        double x = m.get("x") instanceof Number n ? n.doubleValue() : 0.0;
+        double y = m.get("y") instanceof Number n ? n.doubleValue() : 64.0;
+        double z = m.get("z") instanceof Number n ? n.doubleValue() : 0.0;
+        float yaw = m.get("yaw") instanceof Number n ? n.floatValue() : 0.0f;
+        float pitch = m.get("pitch") instanceof Number n ? n.floatValue() : 0.0f;
         return new Location(w, x, y, z, yaw, pitch);
     }
 
