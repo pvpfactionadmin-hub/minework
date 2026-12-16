@@ -2,8 +2,11 @@ package fr.minework.agent;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Color;
+import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -13,6 +16,9 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Firework;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -26,8 +32,12 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Transformation;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 
 import java.io.File;
 import java.io.IOException;
@@ -60,6 +70,7 @@ public class CrateManager implements Listener {
             double chance,
             String rarity,
             boolean broadcast,
+            int customModelData,
             List<String> commands,
             ItemStack customItem
     ) {
@@ -69,6 +80,9 @@ public class CrateManager implements Listener {
             if (meta != null) {
                 if (displayName != null && !displayName.isBlank()) {
                     meta.setDisplayName(color(displayName));
+                }
+                if (customModelData > 0) {
+                    meta.setCustomModelData(customModelData);
                 }
                 double pct = totalChance > 0 ? (chance / totalChance) * 100.0 : chance;
                 List<String> lore = new ArrayList<>();
@@ -86,10 +100,15 @@ public class CrateManager implements Listener {
 
         public ItemStack toAwardItem() {
             ItemStack base = customItem != null ? customItem.clone() : new ItemStack(material, Math.max(1, amount));
-            if (customItem == null && displayName != null && !displayName.isBlank()) {
+            if (customItem == null) {
                 ItemMeta meta = base.getItemMeta();
                 if (meta != null) {
-                    meta.setDisplayName(color(displayName));
+                    if (displayName != null && !displayName.isBlank()) {
+                        meta.setDisplayName(color(displayName));
+                    }
+                    if (customModelData > 0) {
+                        meta.setCustomModelData(customModelData);
+                    }
                     base.setItemMeta(meta);
                 }
             }
@@ -103,15 +122,24 @@ public class CrateManager implements Listener {
         public final Material blockMaterial;
         public final Material keyMaterial;
         public final String keyName;
+        public final int keyCustomModelData;
         public final List<CrateReward> rewards = new ArrayList<>();
         public final List<Location> blocks = new ArrayList<>();
 
-        public CrateDefinition(String id, String displayName, Material blockMaterial, Material keyMaterial, String keyName) {
+        public CrateDefinition(
+                String id,
+                String displayName,
+                Material blockMaterial,
+                Material keyMaterial,
+                String keyName,
+                int keyCustomModelData
+        ) {
             this.id = id;
             this.displayName = displayName;
             this.blockMaterial = blockMaterial;
             this.keyMaterial = keyMaterial;
             this.keyName = keyName;
+            this.keyCustomModelData = keyCustomModelData;
         }
 
         public double totalChance() {
@@ -123,20 +151,25 @@ public class CrateManager implements Listener {
         }
     }
 
+    private record CrateVisualEntities(String crateId, Location blockLoc, List<Entity> entities) {}
+
     private final Map<String, CrateDefinition> crates = new LinkedHashMap<>();
     private final Map<String, String> blockIndex = new ConcurrentHashMap<>();
-    private final Map<String, List<ArmorStand>> hologramsByBlock = new ConcurrentHashMap<>();
+    private final Map<String, CrateVisualEntities> visualsByBlock = new ConcurrentHashMap<>();
     private final Set<UUID> activeSpinners = ConcurrentHashMap.newKeySet();
     private final Map<UUID, BukkitTask> spinnerTasks = new ConcurrentHashMap<>();
+    private BukkitTask ambientTask;
+    private float spinAngle = 0f;
 
     public CrateManager(MineWorkAgent plugin) {
         this.plugin = plugin;
         this.cratesFile = new File(plugin.getDataFolder(), "crates.yml");
         reloadCrates();
+        startAmbientLoop();
     }
 
     public void reloadCrates() {
-        clearHolograms();
+        clearVisuals();
         crates.clear();
         blockIndex.clear();
 
@@ -170,8 +203,9 @@ public class CrateManager implements Listener {
                 Material bMat = matchMaterial(cSec.getString("block"), Material.CHEST);
                 Material kMat = matchMaterial(cSec.getString("key-material"), Material.TRIPWIRE_HOOK);
                 String kName = cSec.getString("key-name", "&eCle " + id);
+                int kCmd = cSec.getInt("key-custom-model-data", 0);
 
-                CrateDefinition def = new CrateDefinition(id, name, bMat, kMat, kName);
+                CrateDefinition def = new CrateDefinition(id, name, bMat, kMat, kName, kCmd);
 
                 List> rewardList = cSec.getMapList("rewards");
                 int idx = 1;
@@ -182,18 +216,21 @@ public class CrateManager implements Listener {
                     String rName = rMap.get("name") != null ? String.valueOf(rMap.get("name")) : "";
                     double chance = rMap.get("chance") instanceof Number n ? Math.max(0.001, n.doubleValue()) : 10.0;
                     String rarity = rMap.get("rarity") != null ? String.valueOf(rMap.get("rarity")) : "Commun";
-                    boolean bcast = rMap.get("broadcast") instanceof Boolean b ? b : false;
+                    boolean bcast = rMap.get("broadcast") instanceof Boolean b && b;
+                    int cmdModel = rMap.get("custom-model-data") instanceof Number n ? Math.max(0, n.intValue()) : 0;
+
                     List<String> cmds = new ArrayList<>();
                     if (rMap.get("commands") instanceof List<?> rawCmds) {
                         for (Object o : rawCmds) {
                             if (o != null) cmds.add(String.valueOf(o));
                         }
                     }
+
                     ItemStack customItem = null;
                     if (rMap.get("item-stack") instanceof ItemStack is) {
                         customItem = is.clone();
                     }
-                    def.rewards.add(new CrateReward(rId, mat, amt, rName, chance, rarity, bcast, cmds, customItem));
+                    def.rewards.add(new CrateReward(rId, mat, amt, rName, chance, rarity, bcast, cmdModel, cmds, customItem));
                     idx++;
                 }
 
@@ -204,7 +241,7 @@ public class CrateManager implements Listener {
                         def.blocks.add(loc);
                         String bKey = locKey(loc);
                         blockIndex.put(bKey, id);
-                        spawnCrateHologram(bKey, loc, def);
+                        spawnCrateVisuals(bKey, loc, def);
                     }
                 }
 
@@ -222,6 +259,9 @@ public class CrateManager implements Listener {
             cratesCfg.set(base + ".block", def.blockMaterial.name());
             cratesCfg.set(base + ".key-material", def.keyMaterial.name());
             cratesCfg.set(base + ".key-name", def.keyName);
+            if (def.keyCustomModelData > 0) {
+                cratesCfg.set(base + ".key-custom-model-data", def.keyCustomModelData);
+            }
 
             List> serializedRewards = new ArrayList<>();
             for (CrateReward r : def.rewards) {
@@ -233,6 +273,9 @@ public class CrateManager implements Listener {
                 m.put("chance", r.chance());
                 m.put("rarity", r.rarity());
                 m.put("broadcast", r.broadcast());
+                if (r.customModelData() > 0) {
+                    m.put("custom-model-data", r.customModelData());
+                }
                 if (!r.commands().isEmpty()) {
                     m.put("commands", r.commands());
                 }
@@ -334,33 +377,86 @@ public class CrateManager implements Listener {
     }
 
     public void shutdown() {
+        if (ambientTask != null) {
+            ambientTask.cancel();
+            ambientTask = null;
+        }
         for (BukkitTask t : spinnerTasks.values()) {
             if (t != null) t.cancel();
         }
         spinnerTasks.clear();
         activeSpinners.clear();
-        clearHolograms();
+        clearVisuals();
         saveCrates();
     }
 
-    private void clearHolograms() {
-        for (List<ArmorStand> stands : hologramsByBlock.values()) {
-            for (ArmorStand as : stands) {
-                if (as != null && !as.isDead()) {
-                    as.remove();
+    private void startAmbientLoop() {
+        ambientTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            spinAngle = (spinAngle + 0.14f) % (float) (Math.PI * 2);
+            double bobOffset = Math.sin(spinAngle * 2.0) * 0.08;
+
+            for (CrateVisualEntities vis : visualsByBlock.values()) {
+                if (vis.blockLoc.getWorld() == null) continue;
+                spawnAmbientParticles(vis.blockLoc, vis.crateId);
+
+                for (Entity ent : vis.entities) {
+                    if (ent == null || ent.isDead()) continue;
+                    if (ent instanceof ItemDisplay display) {
+                        Transformation current = display.getTransformation();
+                        display.setTransformation(new Transformation(
+                                new Vector3f(0f, (float) bobOffset, 0f),
+                                new AxisAngle4f(spinAngle, 0f, 1f, 0f),
+                                current.getScale(),
+                                new AxisAngle4f()
+                        ));
+                    }
                 }
             }
-        }
-        hologramsByBlock.clear();
+        }, 5L, 2L);
     }
 
-    private void spawnCrateHologram(String blockKey, Location blockLoc, CrateDefinition def) {
-        if (blockLoc.getWorld() == null) return;
-        List<ArmorStand> list = new ArrayList<>();
-        Location titleLoc = blockLoc.clone().add(0.5, 1.35, 0.5);
-        Location subLoc = blockLoc.clone().add(0.5, 1.05, 0.5);
+    private void spawnAmbientParticles(Location blockLoc, String crateId) {
+        World w = blockLoc.getWorld();
+        if (w == null) return;
+        Location center = blockLoc.clone().add(0.5, 0.6, 0.5);
+        double px = center.getX() + Math.cos(spinAngle * 2.0) * 0.55;
+        double pz = center.getZ() + Math.sin(spinAngle * 2.0) * 0.55;
+        Location orbit = new Location(w, px, center.getY(), pz);
 
-        ArmorStand titleStand = blockLoc.getWorld().spawn(titleLoc, ArmorStand.class, stand -> {
+        switch (crateId) {
+            case "dragon" -> w.spawnParticle(Particle.FLAME, orbit, 2, 0.02, 0.04, 0.02, 0.01);
+            case "legendary" -> w.spawnParticle(Particle.TOTEM_OF_UNDYING, orbit, 1, 0.05, 0.08, 0.05, 0.02);
+            case "epic" -> w.spawnParticle(Particle.SOUL_FIRE_FLAME, orbit, 2, 0.02, 0.04, 0.02, 0.01);
+            case "rare" -> w.spawnParticle(Particle.GLOW, orbit, 2, 0.04, 0.04, 0.04, 0.01);
+            default -> w.spawnParticle(Particle.HAPPY_VILLAGER, orbit, 1, 0.05, 0.05, 0.05, 0.01);
+        }
+    }
+
+    private void clearVisuals() {
+        for (CrateVisualEntities vis : visualsByBlock.values()) {
+            removeEntities(vis.entities);
+        }
+        visualsByBlock.clear();
+    }
+
+    private void removeEntities(List<Entity> entities) {
+        for (Entity ent : entities) {
+            if (ent != null && !ent.isDead()) {
+                ent.remove();
+            }
+        }
+    }
+
+    private void spawnCrateVisuals(String blockKey, Location blockLoc, CrateDefinition def) {
+        if (blockLoc.getWorld() == null) return;
+        World w = blockLoc.getWorld();
+        List<Entity> spawned = new ArrayList<>();
+
+        Location titleLoc = blockLoc.clone().add(0.5, 1.55, 0.5);
+        Location actionLoc = blockLoc.clone().add(0.5, 1.25, 0.5);
+        Location iconLoc = blockLoc.clone().add(0.5, 1.05, 0.5);
+
+        ArmorStand titleStand = w.spawn(titleLoc, ArmorStand.class, stand -> {
             stand.setVisible(false);
             stand.setGravity(false);
             stand.setMarker(true);
@@ -369,7 +465,7 @@ public class CrateManager implements Listener {
             stand.setCustomName(color(def.displayName));
         });
 
-        ArmorStand subStand = blockLoc.getWorld().spawn(subLoc, ArmorStand.class, stand -> {
+        ArmorStand actionStand = w.spawn(actionLoc, ArmorStand.class, stand -> {
             stand.setVisible(false);
             stand.setGravity(false);
             stand.setMarker(true);
@@ -379,9 +475,54 @@ public class CrateManager implements Listener {
                     + ChatColor.DARK_GRAY + "| " + ChatColor.GRAY + "Clic gauche : " + ChatColor.YELLOW + "Apercu");
         });
 
-        list.add(titleStand);
-        list.add(subStand);
-        hologramsByBlock.put(blockKey, list);
+        spawned.add(titleStand);
+        spawned.add(actionStand);
+
+        ItemStack floatingStack = new ItemStack(def.keyMaterial);
+        ItemMeta fMeta = floatingStack.getItemMeta();
+        if (fMeta != null && def.keyCustomModelData > 0) {
+            fMeta.setCustomModelData(def.keyCustomModelData);
+            floatingStack.setItemMeta(fMeta);
+        }
+
+        ItemDisplay iconDisplay = w.spawn(iconLoc, ItemDisplay.class, display -> {
+            display.setItemStack(floatingStack);
+            display.setBillboard(ItemDisplay.Billboard.FIXED);
+            display.setTransformation(new Transformation(
+                    new Vector3f(0f, 0f, 0f),
+                    new AxisAngle4f(0f, 0f, 1f, 0f),
+                    new Vector3f(0.45f, 0.45f, 0.45f),
+                    new AxisAngle4f()
+            ));
+        });
+        spawned.add(iconDisplay);
+
+        visualsByBlock.put(blockKey, new CrateVisualEntities(def.id, blockLoc, spawned));
+    }
+
+    private void spawnWinFirework(Location loc, String rarity) {
+        if (loc.getWorld() == null) return;
+        Color primary = switch (rarity.toLowerCase(Locale.ROOT)) {
+            case "mythique" -> Color.FUCHSIA;
+            case "legendaire" -> Color.YELLOW;
+            case "epique" -> Color.PURPLE;
+            case "rare" -> Color.AQUA;
+            default -> Color.LIME;
+        };
+        Firework fw = loc.getWorld().spawn(loc.clone().add(0.5, 1.2, 0.5), Firework.class, f -> {
+            FireworkMeta meta = f.getFireworkMeta();
+            meta.addEffect(FireworkEffect.builder()
+                    .with(FireworkEffect.Type.BALL_LARGE)
+                    .withColor(primary, Color.WHITE)
+                    .trail(true)
+                    .flicker(true)
+                    .build());
+            meta.setPower(0);
+            f.setFireworkMeta(meta);
+        });
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!fw.isDead()) fw.detonate();
+        }, 2L);
     }
 
     public ItemStack createKeyItem(CrateDefinition def, int amount) {
@@ -393,6 +534,9 @@ public class CrateManager implements Listener {
                     ChatColor.GRAY + "Caisse : " + color(def.displayName),
                     ChatColor.YELLOW + "Clic droit sur la caisse pour l'ouvrir"
             ));
+            if (def.keyCustomModelData > 0) {
+                meta.setCustomModelData(def.keyCustomModelData);
+            }
             meta.addEnchant(Enchantment.LUCK, 1, true);
             meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             key.setItemMeta(meta);
@@ -514,8 +658,8 @@ public class CrateManager implements Listener {
                 def.blocks.removeIf(existing -> locKey(existing).equals(bKey));
                 def.blocks.add(loc);
                 blockIndex.put(bKey, def.id);
-                removeHologramAt(bKey);
-                spawnCrateHologram(bKey, loc, def);
+                removeVisualAt(bKey);
+                spawnCrateVisuals(bKey, loc, def);
                 saveCrates();
                 p.sendMessage(ChatColor.GREEN + "Bloc assigne a la caisse " + color(def.displayName) + ChatColor.GREEN + ".");
                 return true;
@@ -540,9 +684,11 @@ public class CrateManager implements Listener {
                     return true;
                 }
                 String rarity = args.length >= 4 ? args[3] : "Rare";
-                String name = hand.hasItemMeta() && hand.getItemMeta().hasDisplayName() ? hand.getItemMeta().getDisplayName() : "";
+                ItemMeta meta = hand.getItemMeta();
+                String name = meta != null && meta.hasDisplayName() ? meta.getDisplayName() : "";
+                int cmdModel = meta != null && meta.hasCustomModelData() ? meta.getCustomModelData() : 0;
                 String rId = "item_" + (def.rewards.size() + 1);
-                def.rewards.add(new CrateReward(rId, hand.getType(), hand.getAmount(), name, Math.max(0.01, chance), rarity, chance <= 10.0, List.of(), hand.clone()));
+                def.rewards.add(new CrateReward(rId, hand.getType(), hand.getAmount(), name, Math.max(0.01, chance), rarity, chance <= 10.0, cmdModel, List.of(), hand.clone()));
                 saveCrates();
                 p.sendMessage(ChatColor.GREEN + "Objet ajoute a " + def.id + " (chance : " + chance + "%, rarete : " + rarity + ").");
                 return true;
@@ -571,7 +717,7 @@ public class CrateManager implements Listener {
                     return true;
                 }
                 CrateReward old = def.rewards.get(idx);
-                def.rewards.set(idx, new CrateReward(old.id(), old.material(), old.amount(), old.displayName(), chance, old.rarity(), old.broadcast(), old.commands(), old.customItem()));
+                def.rewards.set(idx, new CrateReward(old.id(), old.material(), old.amount(), old.displayName(), chance, old.rarity(), old.broadcast(), old.customModelData(), old.commands(), old.customItem()));
                 saveCrates();
                 sender.sendMessage(ChatColor.GREEN + "Chance du lot #" + (idx + 1) + " mise a " + chance + "%.");
                 return true;
@@ -703,6 +849,8 @@ public class CrateManager implements Listener {
         if (giveToPlayer) {
             p.getInventory().addItem(reward.toAwardItem());
             p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.3f);
+            spawnWinFirework(p.getLocation(), reward.rarity());
+
             String label = reward.displayName() != null && !reward.displayName().isBlank()
                     ? color(reward.displayName())
                     : ChatColor.WHITE + reward.amount() + "x " + reward.material().name();
@@ -773,7 +921,7 @@ public class CrateManager implements Listener {
             def.blocks.removeIf(loc -> locKey(loc).equals(bKey));
         }
         blockIndex.remove(bKey);
-        removeHologramAt(bKey);
+        removeVisualAt(bKey);
         saveCrates();
         e.getPlayer().sendMessage(ChatColor.YELLOW + "Bloc de caisse retire.");
     }
@@ -799,14 +947,10 @@ public class CrateManager implements Listener {
         }
     }
 
-    private void removeHologramAt(String bKey) {
-        List<ArmorStand> stands = hologramsByBlock.remove(bKey);
-        if (stands != null) {
-            for (ArmorStand as : stands) {
-                if (as != null && !as.isDead()) {
-                    as.remove();
-                }
-            }
+    private void removeVisualAt(String bKey) {
+        CrateVisualEntities vis = visualsByBlock.remove(bKey);
+        if (vis != null) {
+            removeEntities(vis.entities);
         }
     }
 
@@ -840,11 +984,11 @@ public class CrateManager implements Listener {
         return m != null ? m : fallback;
     }
 
-    private String color(String s) {
+    private static String color(String s) {
         return ChatColor.translateAlternateColorCodes('&', s);
     }
 
-    private String rarityColor(String rarity) {
+    private static String rarityColor(String rarity) {
         return switch (rarity.toLowerCase(Locale.ROOT)) {
             case "mythique" -> ChatColor.LIGHT_PURPLE.toString();
             case "legendaire" -> ChatColor.GOLD.toString();
