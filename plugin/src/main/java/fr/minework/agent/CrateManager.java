@@ -6,7 +6,9 @@ import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
+import org.bukkit.Registry;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -426,6 +428,13 @@ public class CrateManager implements Listener {
         }
     }
 
+    private Enchantment resolveGlowEnchantment() {
+        Enchantment luckSea = Registry.ENCHANTMENT.get(NamespacedKey.minecraft("luck_of_the_sea"));
+        if (luckSea != null) return luckSea;
+        Enchantment unbreaking = Registry.ENCHANTMENT.get(NamespacedKey.minecraft("unbreaking"));
+        return unbreaking != null ? unbreaking : Enchantment.values()[0];
+    }
+
     private void spawnAmbientParticles(Location blockLoc, String crateId) {
         World w = blockLoc.getWorld();
         if (w == null) return;
@@ -548,7 +557,7 @@ public class CrateManager implements Listener {
             if (def.keyCustomModelData > 0) {
                 meta.setCustomModelData(def.keyCustomModelData);
             }
-            meta.addEnchant(Enchantment.LUCK, 1, true);
+            meta.addEnchant(resolveGlowEnchantment(), 1, true);
             meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             key.setItemMeta(meta);
         }
@@ -808,7 +817,7 @@ public class CrateManager implements Listener {
         ItemStack marker = new ItemStack(Material.EMERALD_BLOCK);
         ItemMeta mMeta = marker.getItemMeta();
         if (mMeta != null) {
-            mMeta.setDisplayName(ChatColor.GREEN + "" + ChatColor.BOLD + "RECOMPENSE");
+            mMeta.setDisplayName(ChatColor.GREEN.toString() + ChatColor.BOLD + "RECOMPENSE");
             marker.setItemMeta(mMeta);
         }
         for (int s = 0; s < 27; s++) {
@@ -864,7 +873,7 @@ public class CrateManager implements Listener {
 
             String label = reward.displayName() != null && !reward.displayName().isBlank()
                     ? color(reward.displayName())
-                    : ChatColor.WHITE + reward.amount() + "x " + reward.material().name();
+                    : ChatColor.WHITE + String.valueOf(reward.amount()) + "x " + reward.material().name();
             p.sendMessage(color(def.displayName) + ChatColor.GRAY + " » Tu as gagne " + label + ChatColor.GRAY + " !");
 
             for (String rawCmd : reward.commands()) {
