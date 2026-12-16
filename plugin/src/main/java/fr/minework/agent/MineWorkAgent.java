@@ -4,7 +4,6 @@ import org.bukkit.BanList;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.Particle;
 import org.bukkit.Statistic;
 import org.bukkit.World;
@@ -40,10 +39,10 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -53,7 +52,7 @@ import java.util.regex.Pattern;
 
 public class MineWorkAgent extends JavaPlugin implements Listener {
 
-    private static final String GUI_PREFIX = ChatColor.DARK_GRAY + "Topluck » " + ChatColor.GOLD;
+    private static final String TOPLUCK_GUI_PREFIX = "Topluck » ";
 
     private HttpClient httpClient;
     private String endpoint;
@@ -61,360 +60,254 @@ public class MineWorkAgent extends JavaPlugin implements Listener {
     private String serverName;
     private long startTime;
 
-    private final Map<UUID, Long> blocksBrokenCache = new HashMap<>();
-    private final Map<UUID, Long> lastBlocksScanMs = new HashMap<>();
+    private SuiteManager suiteManager;
 
-    private final Set<UUID> vanishedPlayers = ConcurrentHashMap.newKeySet();
+    private final Map<UUID, Long> blocksBrokenCache = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastBlocksScanMs = new ConcurrentHashMap<>();
     private final Map<UUID, Long> mutedUntilMs = new ConcurrentHashMap<>();
     private final Map<UUID, String> muteReasons = new ConcurrentHashMap<>();
+    private final Set<UUID> vanishedPlayers = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Map<Material, Integer>> oreCounts = new ConcurrentHashMap<>();
-    private final Map<UUID, Long> lastOreAlertMs = new HashMap<>();
-    private final ConcurrentLinkedQueue<ModEvent> pendingModEvents = new ConcurrentLinkedQueue<>();
+    private final Map<UUID, Long> lastOreAlertMs = new ConcurrentHashMap<>();
+    private final Queue<ModEvent> pendingModEvents = new ConcurrentLinkedQueue<>();
 
     private record ModEvent(String type, String by, String target, String duration, String reason, String chatMessage, long ts) {}
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        this.endpoint = getConfig().getString("endpoint", "");
-        this.serverName = getConfig().getString("server-name", "KronosPVP");
-        int interval = Math.max(2, getConfig().getInt("interval-seconds", 5));
-        this.startTime = System.currentTimeMillis();
-
-        if (this.endpoint.endsWith("/api/ingest")) {
-            this.actionsEndpoint = this.endpoint.substring(0, this.endpoint.length() - "/api/ingest".length()) + "/api/actions";
-        } else {
-            this.actionsEndpoint = "";
+        this.endpoint = getConfig().getString("endpoint", "").trim();
+        this.actionsEndpoint = getConfig().getString("actions-endpoint", "").trim();
+        if (this.actionsEndpoint.isEmpty() && !this.endpoint.isEmpty()) {
+            this.actionsEndpoint = this.endpoint.replace("/api/ingest", "/api/actions");
         }
-
+        this.serverName = getConfig().getString("server-name", "KronosPVP").trim();
+        this.startTime = System.currentTimeMillis();
         this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(5))
+                .connectTimeout(Duration.ofSeconds(4))
                 .build();
 
         Bukkit.getPluginManager().registerEvents(this, this);
-        Bukkit.getScheduler().runTaskTimer(this, this::pushTelemetry, 40L, interval * 20L);
-        Bukkit.getScheduler().runTaskTimer(this, this::pollActions, 50L, 40L);
-        getLogger().info("[MODERATION] MineWorkAgent prêt (GUI Topluck + Paillettes + Convocation Discord + Historique).");
+
+        this.suiteManager = new SuiteManager(this);
+        Bukkit.getPluginManager().registerEvents(this.suiteManager, this);
+
+        long intervalSeconds = Math.max(2L, getConfig().getLong("interval-seconds", 5L));
+        long periodTicks = intervalSeconds * 20L;
+
+        Bukkit.getScheduler().runTaskTimerAsynchronously(this, this::pushTelemetry, 40L, periodTicks);
+        Bukkit.getScheduler().runTaskTimerAsynchronously(this, this::pollActions, 40L, 40L);
     }
 
-    private String formatDate(long millis) {
-        if (millis <= 0L) return "Inconnue";
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE);
-        return sdf.format(new Date(millis));
+    @Override
+    public void onDisable() {
+        if (suiteManager != null) {
+            suiteManager.shutdown();
+        }
     }
 
-    private double getDiamondPercentage(OfflinePlayer target) {
-        long totalMined = 0L;
-        long diamondMined = 0L;
-
-        Player online = target.getPlayer();
-        if (online != null && online.isOnline()) {
-            totalMined = getCachedBlocksBroken(online);
-            diamondMined = (long) safeStat(online, Statistic.MINE_BLOCK, Material.DIAMOND_ORE)
-                    + (long) safeStat(online, Statistic.MINE_BLOCK, Material.DEEPSLATE_DIAMOND_ORE);
-        } else {
-            for (Material m : Material.values()) {
-                if (m.isBlock() && !m.isAir()) {
-                    try {
-                        totalMined += target.getStatistic(Statistic.MINE_BLOCK, m);
-                    } catch (IllegalArgumentException ignored) {}
-                }
-            }
-            try {
-                diamondMined += target.getStatistic(Statistic.MINE_BLOCK, Material.DIAMOND_ORE);
-            } catch (IllegalArgumentException ignored) {}
-            try {
-                diamondMined += target.getStatistic(Statistic.MINE_BLOCK, Material.DEEPSLATE_DIAMOND_ORE);
-            } catch (IllegalArgumentException ignored) {}
-        }
-
-        if (totalMined <= 0L) return 0.0;
-        return (diamondMined * 100.0) / totalMined;
+    private boolean isStaff(CommandSender sender) {
+        return !(sender instanceof Player) || sender.isOp() || sender.hasPermission("minework.mod");
     }
 
-    private void openTopluckGui(Player moderator, String targetName) {
-        Player onlineTarget = Bukkit.getPlayerExact(targetName);
-        OfflinePlayer offlineTarget = onlineTarget != null ? onlineTarget : Bukkit.getOfflinePlayer(targetName);
-        String resolvedName = offlineTarget.getName() != null ? offlineTarget.getName() : targetName;
-
-        Inventory gui = Bukkit.createInventory(null, 27, GUI_PREFIX + resolvedName);
-
-        ItemStack filler = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
-        ItemMeta fillerMeta = filler.getItemMeta();
-        if (fillerMeta != null) {
-            fillerMeta.setDisplayName(" ");
-            filler.setItemMeta(fillerMeta);
+    private int parseDurationMinutes(String raw) {
+        if (raw == null || raw.isBlank()) return 60;
+        String low = raw.trim().toLowerCase(Locale.ROOT);
+        if (low.equals("0") || low.equals("perm") || low.equals("def") || low.equals("permanent")) {
+            return 0;
         }
-        for (int i = 0; i < gui.getSize(); i++) {
-            gui.setItem(i, filler);
+        try {
+            return Math.max(0, Integer.parseInt(low));
+        } catch (NumberFormatException ignored) {
+            return 60;
         }
+    }
+
+    private String formatDurationLabel(int durationMin) {
+        if (durationMin <= 0) return "ban def";
+        if (durationMin < 60) return durationMin + " minute(s)";
+        long hours = durationMin / 60L;
+        long remMin = durationMin % 60L;
+        if (remMin == 0) return hours + " heure(s)";
+        return hours + "h " + remMin + "min";
+    }
+
+    private void broadcastModChat(String message) {
+        String formatted = ChatColor.DARK_RED + "[Modération] " + ChatColor.YELLOW + message;
+        Bukkit.broadcastMessage(formatted);
+        getLogger().info("[MODERATION] " + message);
+    }
+
+    private void recordModEvent(String type, String by, String target, String duration, String reason, String chatMessage) {
+        pendingModEvents.offer(new ModEvent(type, by, target, duration, reason, chatMessage, System.currentTimeMillis()));
+    }
+
+    private void warnAndSummonPlayer(String targetName, String actor) {
+        Player target = Bukkit.getPlayerExact(targetName);
+        String msg = "Joueur " + targetName + " a été averti par " + actor + " : tu es convoqué en vocal sur le Discord.";
+        if (target != null && target.isOnline()) {
+            target.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + "[AVERTISSEMENT] " + ChatColor.YELLOW + "Tu es convoqué en vocal sur le Discord par " + actor + " !");
+            target.sendTitle(ChatColor.RED + "CONVOCATION DISCORD", ChatColor.YELLOW + "Rejoins un vocal rapidement", 10, 70, 20);
+            target.getWorld().spawnParticle(Particle.FIREWORKS_SPARK, target.getLocation().add(0, 1.2, 0), 35, 0.5, 0.7, 0.5, 0.08);
+            target.getWorld().spawnParticle(Particle.END_ROD, target.getLocation().add(0, 1.0, 0), 25, 0.4, 0.6, 0.4, 0.05);
+        }
+        broadcastModChat(msg);
+        recordModEvent("WARN_DISCORD", actor, targetName, "Vocal", "Convocation Discord", msg);
+        pushTelemetry();
+    }
+
+    private void openTopluckGui(Player viewer, String targetName) {
+        Player target = Bukkit.getPlayerExact(targetName);
+        Inventory gui = Bukkit.createInventory(null, 27, TOPLUCK_GUI_PREFIX + targetName);
 
         ItemStack head = new ItemStack(Material.PLAYER_HEAD, 1);
         SkullMeta skullMeta = (SkullMeta) head.getItemMeta();
         if (skullMeta != null) {
-            skullMeta.setOwningPlayer(offlineTarget);
-            skullMeta.setDisplayName(ChatColor.GOLD + "" + ChatColor.BOLD + resolvedName);
+            skullMeta.setOwningPlayer(target != null ? target : Bukkit.getOfflinePlayer(targetName));
+            skullMeta.setDisplayName(ChatColor.GOLD + "" + ChatColor.BOLD + targetName);
             List<String> lore = new ArrayList<>();
-            lore.add(ChatColor.GRAY + "Statut : " + (onlineTarget != null && onlineTarget.isOnline() ? ChatColor.GREEN + "En ligne" : ChatColor.RED + "Hors ligne"));
-            lore.add(ChatColor.GRAY + "Première co : " + ChatColor.WHITE + formatDate(offlineTarget.getFirstPlayed()));
-            lore.add(ChatColor.GRAY + "Dernière co : " + ChatColor.WHITE + formatDate(offlineTarget.getLastPlayed()));
+            if (target != null) {
+                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.FRANCE);
+                long firstPlayed = target.getFirstPlayed();
+                long lastPlayed = target.getLastPlayed();
+                lore.add(ChatColor.GRAY + "Première co : " + ChatColor.WHITE + (firstPlayed > 0 ? sdf.format(new Date(firstPlayed)) : "Inconnue"));
+                lore.add(ChatColor.GRAY + "Dernière co : " + ChatColor.WHITE + (lastPlayed > 0 ? sdf.format(new Date(lastPlayed)) : "Actuelle"));
+                long totalBroken = Math.max(1L, getCachedBlocksBroken(target));
+                Map<Material, Integer> ores = oreCounts.getOrDefault(target.getUniqueId(), Map.of());
+                int diamonds = ores.getOrDefault(Material.DIAMOND_ORE, 0) + ores.getOrDefault(Material.DEEPSLATE_DIAMOND_ORE, 0);
+                double pct = (diamonds * 100.0) / totalBroken;
+                lore.add(ChatColor.AQUA + "Minerais diamant : " + ChatColor.WHITE + diamonds + String.format(Locale.FRANCE, " (%.2f%%)", pct));
+            } else {
+                lore.add(ChatColor.GRAY + "Statut : " + ChatColor.RED + "Hors ligne");
+            }
             skullMeta.setLore(lore);
             head.setItemMeta(skullMeta);
         }
         gui.setItem(11, head);
 
-        double pct = getDiamondPercentage(offlineTarget);
-        ItemStack diamondStat = new ItemStack(Material.DIAMOND, 1);
-        ItemMeta diaMeta = diamondStat.getItemMeta();
-        if (diaMeta != null) {
-            diaMeta.setDisplayName(ChatColor.AQUA + "" + ChatColor.BOLD + "Statistiques Diamant");
-            List<String> lore = new ArrayList<>();
-            lore.add(ChatColor.GRAY + "% minerais de diamant : " + ChatColor.AQUA + String.format(Locale.FRANCE, "%.2f%%", pct));
-            if (onlineTarget != null) {
-                lore.add(ChatColor.GRAY + "Détail minage : " + ChatColor.YELLOW + buildOreSummary(onlineTarget.getUniqueId()));
-            }
-            diaMeta.setLore(lore);
-            diamondStat.setItemMeta(diaMeta);
+        ItemStack bell = new ItemStack(Material.BELL, 1);
+        ItemMeta bellMeta = bell.getItemMeta();
+        if (bellMeta != null) {
+            bellMeta.setDisplayName(ChatColor.RED + "" + ChatColor.BOLD + "Avertir (Convocation Discord)");
+            bellMeta.setLore(List.of(
+                    ChatColor.GRAY + "Clique pour envoyer un avertissement,",
+                    ChatColor.GRAY + "des paillettes et le message Discord."
+            ));
+            bell.setItemMeta(bellMeta);
         }
-        gui.setItem(13, diamondStat);
+        gui.setItem(15, bell);
 
-        ItemStack warnBtn = new ItemStack(Material.BELL, 1);
-        ItemMeta warnMeta = warnBtn.getItemMeta();
-        if (warnMeta != null) {
-            warnMeta.setDisplayName(ChatColor.RED + "" + ChatColor.BOLD + "Avertir / Convoquer Discord");
-            List<String> lore = new ArrayList<>();
-            lore.add(ChatColor.GRAY + "Clique pour envoyer un avertissement");
-            lore.add(ChatColor.GRAY + "avec paillettes et convocation Discord.");
-            warnMeta.setLore(lore);
-            warnBtn.setItemMeta(warnMeta);
-        }
-        gui.setItem(15, warnBtn);
-
-        moderator.openInventory(gui);
-    }
-
-    private void warnAndSummonPlayer(String targetName, String actor) {
-        Player target = Bukkit.getPlayerExact(targetName);
-        String msg = "Vous avez été convoqué par un modérateur veuillez vous rendre sur le discord.";
-
-        if (target != null && target.isOnline()) {
-            target.sendMessage(ChatColor.RED + "" + ChatColor.BOLD + msg);
-            target.sendTitle(ChatColor.RED + "CONVOCATION", ChatColor.YELLOW + "Rendez-vous sur le Discord", 10, 60, 15);
-            target.getWorld().spawnParticle(
-                    Particle.FIREWORKS_SPARK,
-                    target.getLocation().add(0, 1.2, 0),
-                    45,
-                    0.7,
-                    0.9,
-                    0.7,
-                    0.08
-            );
-            target.getWorld().spawnParticle(
-                    Particle.END_ROD,
-                    target.getLocation().add(0, 1.0, 0),
-                    25,
-                    0.5,
-                    0.7,
-                    0.5,
-                    0.04
-            );
-        }
-
-        getLogger().info("[MODERATION] [AVERTISSEMENT] Par " + actor + " sur " + targetName + " : " + msg);
-        recordModEvent("WARN_DISCORD", actor, targetName, "Convocation", msg, msg);
-        pushTelemetry();
+        viewer.openInventory(gui);
     }
 
     @EventHandler
-    public void onInventoryClick(InventoryClickEvent event) {
-        if (!(event.getWhoClicked() instanceof Player player)) return;
+    public void onModGuiClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player clicker)) return;
         String title = event.getView().getTitle();
-        if (!title.startsWith(GUI_PREFIX)) return;
+        if (!title.startsWith(TOPLUCK_GUI_PREFIX)) return;
 
         event.setCancelled(true);
-        if (event.getClickedInventory() == null || !event.getClickedInventory().equals(event.getView().getTopInventory())) {
-            return;
-        }
-
-        String targetName = ChatColor.stripColor(title.substring(GUI_PREFIX.length())).trim();
+        String targetName = title.substring(TOPLUCK_GUI_PREFIX.length()).trim();
         if (event.getRawSlot() == 15) {
-            warnAndSummonPlayer(targetName, player.getName());
-            player.sendMessage(ChatColor.GREEN + "Avertissement envoyé à " + ChatColor.WHITE + targetName + ChatColor.GREEN + " avec paillettes.");
-            player.closeInventory();
+            clicker.closeInventory();
+            warnAndSummonPlayer(targetName, clicker.getName());
         }
-    }
-
-    private String formatDurationLabel(int durationMinutes) {
-        if (durationMinutes <= 0) {
-            return "sanction définitive (ban def)";
-        }
-        if (durationMinutes >= 1440 && durationMinutes % 1440 == 0) {
-            int days = durationMinutes / 1440;
-            return days + (days > 1 ? " jours" : " jour");
-        }
-        if (durationMinutes >= 60 && durationMinutes % 60 == 0) {
-            int hours = durationMinutes / 60;
-            return hours + (hours > 1 ? " heures" : " heure");
-        }
-        return durationMinutes + " minutes";
-    }
-
-    private void broadcastModChat(String plainText) {
-        String colored = ChatColor.translateAlternateColorCodes('&', "&8[&cSanction&8] &f" + plainText);
-        Bukkit.broadcastMessage(colored);
-        getLogger().info("[MODERATION] " + plainText);
-    }
-
-    private void recordModEvent(String type, String by, String target, String duration, String reason, String chatMessage) {
-        long now = System.currentTimeMillis();
-        String actor = (by == null || by.isBlank()) ? "Console" : by;
-        String tgt = (target == null || target.isBlank()) ? "-" : target;
-        String dur = duration == null ? "" : duration;
-        String rsn = (reason == null || reason.isBlank()) ? "Aucune raison" : reason;
-        String msg = (chatMessage == null || chatMessage.isBlank()) ? plainTextFrom(type, actor, tgt, dur, rsn) : chatMessage;
-
-        pendingModEvents.add(new ModEvent(type, actor, tgt, dur, rsn, msg, now));
-        while (pendingModEvents.size() > 150) {
-            pendingModEvents.poll();
-        }
-    }
-
-    private String plainTextFrom(String type, String by, String target, String duration, String reason) {
-        return switch (type) {
-            case "BAN" -> "Joueur " + target + " a été banni pour une durée de " + duration + " par " + by + " pour la raison " + reason;
-            case "UNBAN" -> "Joueur " + target + " a été débanni par " + by + " pour la raison " + reason;
-            case "KICK" -> "Joueur " + target + " a été expulsé par " + by + " pour la raison " + reason;
-            case "MUTE" -> "Joueur " + target + " a été mute pour une durée de " + duration + " par " + by + " pour la raison " + reason;
-            case "UNMUTE" -> "Joueur " + target + " a été unmute par " + by + " pour la raison " + reason;
-            case "VANISH" -> "Joueur " + target + " est passé en vanish par " + by;
-            case "UNVANISH" -> "Joueur " + target + " a quitté le vanish par " + by;
-            case "WARN_DISCORD" -> "Vous avez été convoqué par un modérateur veuillez vous rendre sur le discord.";
-            case "TOPLUCK" -> "Topluck de " + target + " : " + reason;
-            default -> type + " sur " + target + " par " + by + " (" + reason + ")";
-        };
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         String cmd = command.getName().toLowerCase(Locale.ROOT);
-        String actor = sender.getName();
+        if (List.of("ban", "unban", "kick", "mute", "unmute", "vanish", "topluck").contains(cmd)) {
+            if (!isStaff(sender)) {
+                sender.sendMessage(ChatColor.RED + "Permission refusée.");
+                return true;
+            }
+            String actor = sender.getName();
 
-        if (!sender.isOp() && !sender.hasPermission("minework.mod")) {
-            sender.sendMessage(ChatColor.RED + "Vous n'avez pas la permission d'utiliser cette commande.");
+            switch (cmd) {
+                case "ban" -> {
+                    if (args.length < 1) {
+                        sender.sendMessage(ChatColor.YELLOW + "Usage : /ban <joueur> [duréeEnMin|def] [raison...]");
+                        return true;
+                    }
+                    int durationMin = args.length >= 2 ? parseDurationMinutes(args[1]) : 60;
+                    String reason = args.length >= 3
+                            ? String.join(" ", Arrays.copyOfRange(args, 2, args.length))
+                            : (args.length == 2 && parseDurationMinutes(args[1]) == 0 && !args[1].equalsIgnoreCase("def") && !args[1].equals("0")
+                            ? args[1] : "Sanction modération");
+                    executeBan(args[0], durationMin, reason, actor);
+                    return true;
+                }
+                case "unban" -> {
+                    if (args.length < 1) {
+                        sender.sendMessage(ChatColor.YELLOW + "Usage : /unban <joueur> [raison...]");
+                        return true;
+                    }
+                    String reason = args.length >= 2 ? String.join(" ", Arrays.copyOfRange(args, 1, args.length)) : "Fin de sanction";
+                    executeUnban(args[0], reason, actor);
+                    return true;
+                }
+                case "kick" -> {
+                    if (args.length < 1) {
+                        sender.sendMessage(ChatColor.YELLOW + "Usage : /kick <joueur> [raison...]");
+                        return true;
+                    }
+                    String reason = args.length >= 2 ? String.join(" ", Arrays.copyOfRange(args, 1, args.length)) : "Expulsé par la modération";
+                    executeKick(args[0], reason, actor);
+                    return true;
+                }
+                case "mute" -> {
+                    if (args.length < 1) {
+                        sender.sendMessage(ChatColor.YELLOW + "Usage : /mute <joueur> [duréeEnMin|def] [raison...]");
+                        return true;
+                    }
+                    int durationMin = args.length >= 2 ? parseDurationMinutes(args[1]) : 30;
+                    String reason = args.length >= 3 ? String.join(" ", Arrays.copyOfRange(args, 2, args.length)) : "Mute modération";
+                    executeMute(args[0], durationMin, reason, actor);
+                    return true;
+                }
+                case "unmute" -> {
+                    if (args.length < 1) {
+                        sender.sendMessage(ChatColor.YELLOW + "Usage : /unmute <joueur> [raison...]");
+                        return true;
+                    }
+                    String reason = args.length >= 2 ? String.join(" ", Arrays.copyOfRange(args, 1, args.length)) : "Fin du mute";
+                    executeUnmute(args[0], reason, actor);
+                    return true;
+                }
+                case "vanish" -> {
+                    String targetName = args.length >= 1 ? args[0] : sender.getName();
+                    Player target = Bukkit.getPlayerExact(targetName);
+                    if (target == null || !target.isOnline()) {
+                        sender.sendMessage(ChatColor.RED + "Joueur introuvable ou hors ligne.");
+                        return true;
+                    }
+                    boolean enable = !vanishedPlayers.contains(target.getUniqueId());
+                    executeVanish(target, enable, actor);
+                    return true;
+                }
+                case "topluck" -> {
+                    if (!(sender instanceof Player modPlayer)) {
+                        sender.sendMessage(ChatColor.RED + "Commande réservée aux joueurs pour ouvrir l'interface.");
+                        return true;
+                    }
+                    if (args.length < 1) {
+                        modPlayer.sendMessage(ChatColor.YELLOW + "Usage : /topluck <joueur>");
+                        return true;
+                    }
+                    openTopluckGui(modPlayer, args[0]);
+                    return true;
+                }
+                default -> {
+                    return false;
+                }
+            }
+        }
+
+        if (suiteManager != null && suiteManager.handleCommand(sender, command.getName(), args)) {
             return true;
         }
-
-        switch (cmd) {
-            case "ban" -> {
-                if (args.length < 1) {
-                    sender.sendMessage(ChatColor.YELLOW + "Usage : /ban <joueur> [duréeEnMin|def] [raison...]");
-                    return true;
-                }
-                String target = args[0];
-                int durMin = 0;
-                int reasonIdx = 1;
-                if (args.length >= 2) {
-                    if (args[1].equalsIgnoreCase("def") || args[1].equalsIgnoreCase("perm")) {
-                        durMin = 0;
-                        reasonIdx = 2;
-                    } else {
-                        try {
-                            durMin = Math.max(0, Integer.parseInt(args[1]));
-                            reasonIdx = 2;
-                        } catch (NumberFormatException ignored) {
-                            durMin = 0;
-                            reasonIdx = 1;
-                        }
-                    }
-                }
-                String reason = args.length > reasonIdx
-                        ? String.join(" ", Arrays.copyOfRange(args, reasonIdx, args.length))
-                        : "Non respect du règlement";
-                executeBan(target, durMin, reason, actor);
-                return true;
-            }
-            case "unban" -> {
-                if (args.length < 1) {
-                    sender.sendMessage(ChatColor.YELLOW + "Usage : /unban <joueur> [raison...]");
-                    return true;
-                }
-                String reason = args.length > 1 ? String.join(" ", Arrays.copyOfRange(args, 1, args.length)) : "Débannissement";
-                executeUnban(args[0], reason, actor);
-                return true;
-            }
-            case "kick" -> {
-                if (args.length < 1) {
-                    sender.sendMessage(ChatColor.YELLOW + "Usage : /kick <joueur> [raison...]");
-                    return true;
-                }
-                String reason = args.length > 1 ? String.join(" ", Arrays.copyOfRange(args, 1, args.length)) : "Expulsé par la modération";
-                executeKick(args[0], reason, actor);
-                return true;
-            }
-            case "mute" -> {
-                if (args.length < 1) {
-                    sender.sendMessage(ChatColor.YELLOW + "Usage : /mute <joueur> [duréeEnMin|def] [raison...]");
-                    return true;
-                }
-                String target = args[0];
-                int durMin = 30;
-                int reasonIdx = 1;
-                if (args.length >= 2) {
-                    if (args[1].equalsIgnoreCase("def") || args[1].equalsIgnoreCase("perm")) {
-                        durMin = 0;
-                        reasonIdx = 2;
-                    } else {
-                        try {
-                            durMin = Math.max(0, Integer.parseInt(args[1]));
-                            reasonIdx = 2;
-                        } catch (NumberFormatException ignored) {
-                            durMin = 30;
-                            reasonIdx = 1;
-                        }
-                    }
-                }
-                String reason = args.length > reasonIdx
-                        ? String.join(" ", Arrays.copyOfRange(args, reasonIdx, args.length))
-                        : "Spam / Provocation";
-                executeMute(target, durMin, reason, actor);
-                return true;
-            }
-            case "unmute" -> {
-                if (args.length < 1) {
-                    sender.sendMessage(ChatColor.YELLOW + "Usage : /unmute <joueur> [raison...]");
-                    return true;
-                }
-                String reason = args.length > 1 ? String.join(" ", Arrays.copyOfRange(args, 1, args.length)) : "Fin du mute";
-                executeUnmute(args[0], reason, actor);
-                return true;
-            }
-            case "vanish" -> {
-                String targetName = args.length >= 1 ? args[0] : sender.getName();
-                Player target = Bukkit.getPlayerExact(targetName);
-                if (target == null || !target.isOnline()) {
-                    sender.sendMessage(ChatColor.RED + "Joueur introuvable ou hors ligne.");
-                    return true;
-                }
-                boolean enable = !vanishedPlayers.contains(target.getUniqueId());
-                executeVanish(target, enable, actor);
-                return true;
-            }
-            case "topluck" -> {
-                if (!(sender instanceof Player modPlayer)) {
-                    sender.sendMessage(ChatColor.RED + "Commande réservée aux joueurs pour ouvrir l'interface.");
-                    return true;
-                }
-                if (args.length < 1) {
-                    modPlayer.sendMessage(ChatColor.YELLOW + "Usage : /topluck <joueur>");
-                    return true;
-                }
-                openTopluckGui(modPlayer, args[0]);
-                return true;
-            }
-            default -> {
-                return false;
-            }
-        }
+        return false;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -615,14 +508,6 @@ public class MineWorkAgent extends JavaPlugin implements Listener {
         }
     }
 
-    private int safeStat(Player p, Statistic stat, Material mat) {
-        try {
-            return p.getStatistic(stat, mat);
-        } catch (Exception ignored) {
-            return 0;
-        }
-    }
-
     private String serializeItem(int slot, ItemStack item) {
         if (item == null || item.getType().isAir() || item.getAmount() <= 0) {
             return String.format(Locale.US, "{\"slot\":%d,\"empty\":true}", slot);
@@ -734,6 +619,33 @@ public class MineWorkAgent extends JavaPlugin implements Listener {
                     String summary = target != null ? buildOreSummary(target.getUniqueId()) : "Hors ligne";
                     recordModEvent("TOPLUCK", actor, playerName, "Minerais", summary, "Topluck de " + playerName + " : " + summary);
                     pushTelemetry();
+                    return;
+                }
+                case "SERVER_STOP" -> {
+                    broadcastModChat("Arrêt du serveur demandé par " + actor + ".");
+                    recordModEvent("SERVER_STOP", actor, serverName, "Stop", rsn, "Arrêt du serveur par " + actor);
+                    pushTelemetry();
+                    Bukkit.getScheduler().runTaskLater(this, Bukkit::shutdown, 20L);
+                    return;
+                }
+                case "SERVER_RESTART" -> {
+                    broadcastModChat("Redémarrage du serveur demandé par " + actor + ".");
+                    recordModEvent("SERVER_RESTART", actor, serverName, "Restart", rsn, "Redémarrage du serveur par " + actor);
+                    pushTelemetry();
+                    Bukkit.getScheduler().runTaskLater(this, () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "restart"), 20L);
+                    return;
+                }
+                case "SERVER_RENEW" -> {
+                    recordModEvent("SERVER_RENEW", actor, serverName, "Renew", rsn, "Demande de renouvellement / sync serveur par " + actor);
+                    pushTelemetry();
+                    return;
+                }
+                case "CONSOLE_CMD" -> {
+                    if (reason != null && !reason.isBlank()) {
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), reason);
+                        recordModEvent("CONSOLE_CMD", actor, "CONSOLE", "-", reason, "Commande console : " + reason);
+                        pushTelemetry();
+                    }
                     return;
                 }
                 default -> {}
