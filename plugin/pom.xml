@@ -12,9 +12,8 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>17</maven.compiler.source>
-        <maven.compiler.target>17</maven.compiler.target>
-        <paper.api.version>1.20.4-R0.1-SNAPSHOT</paper.api.version>
+        <maven.compiler.release>25</maven.compiler.release>
+        <paper.api.version>26.1.2.build.72-stable</paper.api.version>
     </properties>
 
     <repositories>
@@ -40,8 +39,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.15.0</version>
                 <configuration>
-                    <source>${maven.compiler.source}</source>
-                    <target>${maven.compiler.target}</target>
+                    <release>${maven.compiler.release}</release>
                     <encoding>${project.build.sourceEncoding}</encoding>
                 </configuration>
             </plugin>
