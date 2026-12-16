@@ -208,9 +208,9 @@ public class CrateManager implements Listener {
 
                 CrateDefinition def = new CrateDefinition(id, name, bMat, kMat, kName, kCmd);
 
-                List> rewardList = cSec.getMapList("rewards");
+                var rewardList = cSec.getMapList("rewards");
                 int idx = 1;
-                for (Map<?, ?> rMap : rewardList) {
+                for (var rMap : rewardList) {
                     String rId = rMap.get("id") != null ? String.valueOf(rMap.get("id")) : "item_" + idx;
                     Material mat = matchMaterial(rMap.get("material") != null ? String.valueOf(rMap.get("material")) : null, Material.DIAMOND);
                     int amt = rMap.get("amount") instanceof Number n ? Math.max(1, n.intValue()) : 1;
@@ -235,8 +235,8 @@ public class CrateManager implements Listener {
                     idx++;
                 }
 
-                List> blockList = cSec.getMapList("blocks");
-                for (Map<?, ?> bMap : blockList) {
+                var blockList = cSec.getMapList("blocks");
+                for (var bMap : blockList) {
                     Location loc = readLoc(bMap);
                     if (loc != null) {
                         def.blocks.add(loc);
@@ -264,7 +264,7 @@ public class CrateManager implements Listener {
                 cratesCfg.set(base + ".key-custom-model-data", def.keyCustomModelData);
             }
 
-            List> serializedRewards = new ArrayList<>();
+            var serializedRewards = new ArrayList>();
             for (CrateReward r : def.rewards) {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("id", r.id());
@@ -287,7 +287,7 @@ public class CrateManager implements Listener {
             }
             cratesCfg.set(base + ".rewards", serializedRewards);
 
-            List> serializedBlocks = new ArrayList<>();
+            var serializedBlocks = new ArrayList>();
             for (Location loc : def.blocks) {
                 if (loc != null && loc.getWorld() != null) {
                     serializedBlocks.add(writeLoc(loc));
