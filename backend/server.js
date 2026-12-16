@@ -2,6 +2,8 @@ import express from 'express';
 import http from 'http';
 import { WebSocketServer } from 'ws';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 
 const app = express();
 app.use(express.json({ limit: '4mb' }));
@@ -19,9 +21,12 @@ const PASSWORDS = {
   SteveQuest: process.env.PASS_STEVEQUEST || ''
 };
 
+const WORKSPACE_ROOT = process.env.SERVER_FILES_ROOT ? path.resolve(process.env.SERVER_FILES_ROOT) : null;
+
 const sessions = new Map();
 const pendingActions = [];
 const moderationLogs = [];
+const consoleLogs = [];
 let latestTelemetry = null;
 
 function safeEqual(a, b) {
@@ -42,6 +47,16 @@ function requireAuth(req, res, next) {
   }
   req.user = session.user;
   next();
+}
+
+function resolveSafePath(relPath = '') {
+  if (!WORKSPACE_ROOT) return null;
+  const cleaned = String(relPath).replace(/^\/+/, '');
+  const resolved = path.resolve(WORKSPACE_ROOT, cleaned);
+  if (resolved !== WORKSPACE_ROOT && !resolved.startsWith(WORKSPACE_ROOT + path.sep)) {
+    return null;
+  }
+  return resolved;
 }
 
 app.post('/api/auth/login', (req, res) => {
@@ -92,7 +107,7 @@ app.post('/api/ingest', (req, res) => {
   const body = req.body || {};
   if (Array.isArray(body.moderationEvents)) {
     for (const ev of body.moderationEvents) {
-      moderationLogs.push({
+      const entry = {
         id: ev.id || crypto.randomUUID(),
         ts: ev.ts || Date.now(),
         by: ev.by || 'Serveur',
@@ -101,10 +116,18 @@ app.post('/api/ingest', (req, res) => {
         duration: ev.duration || '',
         reason: ev.reason || '',
         chatMessage: ev.chatMessage || ''
+      };
+      moderationLogs.push(entry);
+      consoleLogs.push({
+        ts: entry.ts,
+        line: `[${new Date(entry.ts).toLocaleTimeString('fr-FR')}] [${entry.type}] ${entry.chatMessage || entry.reason}`
       });
     }
     if (moderationLogs.length > 250) {
       moderationLogs.splice(0, moderationLogs.length - 250);
+    }
+    if (consoleLogs.length > 300) {
+      consoleLogs.splice(0, consoleLogs.length - 300);
     }
   }
 
@@ -135,6 +158,10 @@ app.post('/api/actions', requireAuth, (req, res) => {
     durationMinutes: Number.isFinite(Number(durationMinutes)) ? Math.max(0, Number(durationMinutes)) : 60
   };
   pendingActions.push(cmd);
+  consoleLogs.push({
+    ts: cmd.ts,
+    line: `[${new Date(cmd.ts).toLocaleTimeString('fr-FR')}] [ACTION] ${cmd.by} -> ${cmd.action} (${cmd.player}) : ${cmd.reason}`
+  });
   console.log(`[ACTION] ${cmd.by} -> ${cmd.action} sur ${cmd.player} (${cmd.container}) raison="${cmd.reason}"`);
   res.json({ ok: true, queued: cmd });
 });
@@ -142,6 +169,73 @@ app.post('/api/actions', requireAuth, (req, res) => {
 app.get('/api/actions', (req, res) => {
   const batch = pendingActions.splice(0, pendingActions.length);
   res.json({ actions: batch });
+});
+
+app.post('/api/console/log', (req, res) => {
+  const lines = Array.isArray(req.body?.lines) ? req.body.lines : [];
+  for (const line of lines) {
+    consoleLogs.push({
+      ts: Date.now(),
+      line: String(line).slice(0, 500)
+    });
+  }
+  if (consoleLogs.length > 300) {
+    consoleLogs.splice(0, consoleLogs.length - 300);
+  }
+  broadcast({ type: 'console', lines: consoleLogs.slice(-150) });
+  res.json({ ok: true });
+});
+
+app.get('/api/console/log', requireAuth, (req, res) => {
+  res.json({ lines: consoleLogs.slice(-150) });
+});
+
+app.get('/api/files', requireAuth, (req, res) => {
+  const target = resolveSafePath(req.query.path || '');
+  if (!target) {
+    return res.status(503).json({ error: 'SERVER_FILES_ROOT non configuré sur le relais' });
+  }
+  if (!fs.existsSync(target)) {
+    return res.status(404).json({ error: 'Chemin introuvable' });
+  }
+  const stat = fs.statSync(target);
+  if (!stat.isDirectory()) {
+    return res.status(400).json({ error: 'Le chemin ciblé n’est pas un dossier' });
+  }
+  const entries = fs.readdirSync(target, { withFileTypes: true }).map((d) => {
+    const full = path.join(target, d.name);
+    const st = d.isFile() ? fs.statSync(full) : null;
+    return {
+      name: d.name,
+      isDir: d.isDirectory(),
+      size: st ? st.size : 0
+    };
+  });
+  res.json({ path: String(req.query.path || ''), entries });
+});
+
+app.get('/api/files/read', requireAuth, (req, res) => {
+  const target = resolveSafePath(req.query.path || '');
+  if (!target) {
+    return res.status(503).json({ error: 'SERVER_FILES_ROOT non configuré sur le relais' });
+  }
+  if (!fs.existsSync(target) || fs.statSync(target).isDirectory()) {
+    return res.status(404).json({ error: 'Fichier introuvable' });
+  }
+  const st = fs.statSync(target);
+  if (st.size > 256 * 1024) {
+    return res.status(400).json({ error: 'Fichier trop volumineux (> 256 Ko)' });
+  }
+  res.json({ path: String(req.query.path || ''), content: fs.readFileSync(target, 'utf8') });
+});
+
+app.post('/api/files/write', requireAuth, (req, res) => {
+  const target = resolveSafePath(req.body?.path || '');
+  if (!target) {
+    return res.status(503).json({ error: 'SERVER_FILES_ROOT non configuré sur le relais' });
+  }
+  fs.writeFileSync(target, String(req.body?.content ?? ''), 'utf8');
+  res.json({ ok: true });
 });
 
 app.get('/', (req, res) => {
