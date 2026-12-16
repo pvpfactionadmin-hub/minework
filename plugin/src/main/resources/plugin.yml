@@ -1,82 +1,415 @@
 name: MineWorkAgent
-version: 1.4.0
 main: fr.minework.agent.MineWorkAgent
-api-version: '1.20'
+version: 1.4.0
+api-version: '26.1'
+description: Module complet MineWorkAgent (caisses, economie, essentials, factions, regions, portails, hologrammes, pregen, worldedit, audit, tab, combatlog, anticheat).
+authors:
+  - MineWork
+
 commands:
-  ban:
-    description: Bannir un joueur
-  unban:
-    description: Debannir un joueur
-  kick:
-    description: Expulser un joueur
-  mute:
-    description: Mute un joueur
-  unmute:
-    description: Unmute un joueur
-  vanish:
-    description: Activer ou desactiver le vanish
-  topluck:
-    description: Ouvrir l'interface Topluck d'un joueur
-  register:
-    description: Enregistrer un mot de passe
-  login:
-    description: Se connecter au compte
-  spawn:
-    description: Teleporter au spawn
-  setspawn:
-    description: Definir le spawn
-  sethome:
-    description: Definir sa maison
-  home:
-    description: Teleporter a sa maison
-  setwarp:
-    description: Creer un warp
-  warp:
-    description: Teleporter a un warp
-  tpa:
-    description: Demander une teleportation
-  tpaccept:
-    description: Accepter une demande de TP
-  msg:
-    description: Envoyer un message prive
-  fly:
-    description: Activer ou desactiver le vol
-  gamemode:
-    description: Changer le mode de jeu
-  heal:
-    description: Soigner un joueur
-  feed:
-    description: Nourrir un joueur
-  enderchest:
-    description: Ouvrir l'EnderChest
-  invsee:
-    description: Voir l'inventaire d'un joueur
-  money:
-    description: Voir son solde
-  pay:
-    description: Payer un joueur
-  baltop:
-    description: Classement richesse
-  shop:
-    description: Ouvrir la boutique
-  ah:
-    description: Ouvrir l'hotel des ventes
+  minework:
+    description: Commande principale MineWorkAgent.
+    usage: /minework <status|reload|cleanitems|healall>
+    aliases: [mw]
+    permission: minework.use
+
   crate:
-    description: Gestion, apercu et ouverture des caisses
-    usage: /crate [preview|key|setblock|additem|setchance|removeitem|reload] <args>
-  f:
-    description: Commandes de faction
-  rg:
-    description: Commandes de regions
+    description: Gestion et ouverture des caisses (crates).
+    usage: /crate <preview|key|setblock|additem|setchance|removeitem|reload> [arguments]
+    aliases: [crates, caisse, caisses]
+    permission: minework.crate.use
+
+  balance:
+    description: Affiche votre solde ou celui d'un joueur.
+    usage: /balance [joueur]
+    aliases: [bal, money]
+    permission: minework.economy.balance
+
+  pay:
+    description: Envoie de l'argent a un joueur.
+    usage: /pay <joueur> <montant>
+    permission: minework.economy.pay
+
+  eco:
+    description: Administration de l'economie.
+    usage: /eco <give|take|set> <joueur> <montant>
+    permission: minework.economy.admin
+
+  shop:
+    description: Ouvre ou gere la boutique serveur.
+    usage: /shop [categorie]
+    permission: minework.shop.use
+
+  ah:
+    description: Hotel des ventes entre joueurs.
+    usage: /ah [sell <prix>|list]
+    aliases: [auctionhouse, hdv]
+    permission: minework.ah.use
+
+  spawn:
+    description: Teleporte au spawn du serveur.
+    usage: /spawn
+    permission: minework.essentials.spawn
+
+  setspawn:
+    description: Definit la position du spawn.
+    usage: /setspawn
+    permission: minework.essentials.setspawn
+
+  home:
+    description: Teleporte vers votre home.
+    usage: /home [nom]
+    permission: minework.essentials.home
+
+  sethome:
+    description: Definit un home.
+    usage: /sethome [nom]
+    permission: minework.essentials.sethome
+
+  delhome:
+    description: Supprime un home.
+    usage: /delhome [nom]
+    permission: minework.essentials.delhome
+
+  warp:
+    description: Teleporte vers un warp.
+    usage: /warp <nom>
+    permission: minework.essentials.warp
+
+  setwarp:
+    description: Cree un warp.
+    usage: /setwarp <nom>
+    permission: minework.essentials.setwarp
+
+  delwarp:
+    description: Supprime un warp.
+    usage: /delwarp <nom>
+    permission: minework.essentials.delwarp
+
+  tpa:
+    description: Demande de teleportation vers un joueur.
+    usage: /tpa <joueur>
+    permission: minework.essentials.tpa
+
+  tpaccept:
+    description: Accepte une demande de teleportation.
+    usage: /tpaccept
+    permission: minework.essentials.tpaccept
+
+  tpdeny:
+    description: Refuse une demande de teleportation.
+    usage: /tpdeny
+    permission: minework.essentials.tpdeny
+
+  heal:
+    description: Soigne un joueur.
+    usage: /heal [joueur]
+    permission: minework.essentials.heal
+
+  feed:
+    description: Rassasie un joueur.
+    usage: /feed [joueur]
+    permission: minework.essentials.feed
+
+  fly:
+    description: Active ou desactive le vol.
+    usage: /fly [joueur]
+    permission: minework.essentials.fly
+
+  gm:
+    description: Change le mode de jeu.
+    usage: /gm <0|1|2|3|survival|creative|adventure|spectator> [joueur]
+    aliases: [gamemode]
+    permission: minework.essentials.gamemode
+
+  invsee:
+    description: Consulte l'inventaire d'un joueur.
+    usage: /invsee <joueur>
+    permission: minework.essentials.invsee
+
+  ecsee:
+    description: Consulte l'enderchest d'un joueur.
+    usage: /ecsee <joueur>
+    permission: minework.essentials.enderchest
+
+  faction:
+    description: Gestion des factions.
+    usage: /faction <create|invite|join|leave|claim|unclaim|home|sethome|info> [args]
+    aliases: [f, fac]
+    permission: minework.factions.use
+
+  region:
+    description: Gestion des regions protegees.
+    usage: /region <create|delete|flag|info|list> [args]
+    aliases: [rg, regions]
+    permission: minework.regions.use
+
   portal:
-    description: Commandes de portails
-  holo:
-    description: Commandes d'hologrammes
+    description: Gestion des portails.
+    usage: /portal <create|delete|list> [args]
+    permission: minework.portals.use
+
+  hologram:
+    description: Gestion des hologrammes.
+    usage: /hologram <create|delete|addline|list> [args]
+    aliases: [holo, hd]
+    permission: minework.holograms.use
+
   pregen:
-    description: Pre-generer des chunks
-  mwset:
-    description: Remplir une zone autour du joueur
-  mwundo:
-    description: Annuler le dernier remplissage
-  lookup:
-    description: Consulter les logs d'audit
+    description: Pre-generation de chunks.
+    usage: /pregen <start|stop|status> [monde] [rayon]
+    permission: minework.pregen.admin
+
+  we:
+    description: Commandes rapides d'edition de zone.
+    usage: /we <pos1|pos2|set|replace> [args]
+    aliases: [worldedit]
+    permission: minework.worldedit.admin
+
+  audit:
+    description: Consultation des logs d'audit.
+    usage: /audit <joueur|block|command> [args]
+    permission: minework.audit.admin
+
+  combatlog:
+    description: Affiche ou gere le statut combat-log.
+    usage: /combatlog [status|reload]
+    aliases: [cl]
+    permission: minework.combatlog.use
+
+  anticheat:
+    description: Gestion et alertes anti-cheat.
+    usage: /anticheat <alerts|status|check> [joueur]
+    aliases: [ac]
+    permission: minework.anticheat.admin
+
+  login:
+    description: Connexion au compte serveur.
+    usage: /login <mot_de_passe>
+    permission: minework.auth.use
+
+  register:
+    description: Inscription sur le serveur.
+    usage: /register <mot_de_passe> <confirmation>
+    permission: minework.auth.use
+
+permissions:
+  minework.*:
+    description: Acces complet a toutes les commandes et modules de MineWorkAgent.
+    default: op
+    children:
+      minework.use: true
+      minework.admin: true
+      minework.crate.*: true
+      minework.economy.*: true
+      minework.shop.*: true
+      minework.ah.*: true
+      minework.essentials.*: true
+      minework.factions.*: true
+      minework.regions.*: true
+      minework.portals.*: true
+      minework.holograms.*: true
+      minework.pregen.*: true
+      minework.worldedit.*: true
+      minework.audit.*: true
+      minework.combatlog.*: true
+      minework.anticheat.*: true
+      minework.auth.*: true
+
+  minework.use:
+    description: Acces de base a /minework.
+    default: true
+
+  minework.admin:
+    description: Commandes d'administration /mw reload, cleanitems, healall.
+    default: op
+
+  minework.crate.*:
+    description: Toutes les permissions des caisses.
+    default: op
+    children:
+      minework.crate.use: true
+      minework.crate.admin: true
+
+  minework.crate.use:
+    description: Previsualiser et ouvrir les caisses.
+    default: true
+
+  minework.crate.admin:
+    description: Donner des cles, placer des blocs et modifier les lots de caisses.
+    default: op
+
+  minework.economy.*:
+    default: true
+    children:
+      minework.economy.balance: true
+      minework.economy.pay: true
+      minework.economy.admin: true
+
+  minework.economy.balance:
+    default: true
+
+  minework.economy.pay:
+    default: true
+
+  minework.economy.admin:
+    default: op
+
+  minework.shop.*:
+    default: true
+    children:
+      minework.shop.use: true
+
+  minework.shop.use:
+    default: true
+
+  minework.ah.*:
+    default: true
+    children:
+      minework.ah.use: true
+
+  minework.ah.use:
+    default: true
+
+  minework.essentials.*:
+    default: true
+    children:
+      minework.essentials.spawn: true
+      minework.essentials.home: true
+      minework.essentials.sethome: true
+      minework.essentials.delhome: true
+      minework.essentials.warp: true
+      minework.essentials.tpa: true
+      minework.essentials.tpaccept: true
+      minework.essentials.tpdeny: true
+
+  minework.essentials.spawn:
+    default: true
+
+  minework.essentials.setspawn:
+    default: op
+
+  minework.essentials.home:
+    default: true
+
+  minework.essentials.sethome:
+    default: true
+
+  minework.essentials.delhome:
+    default: true
+
+  minework.essentials.warp:
+    default: true
+
+  minework.essentials.setwarp:
+    default: op
+
+  minework.essentials.delwarp:
+    default: op
+
+  minework.essentials.tpa:
+    default: true
+
+  minework.essentials.tpaccept:
+    default: true
+
+  minework.essentials.tpdeny:
+    default: true
+
+  minework.essentials.heal:
+    default: op
+
+  minework.essentials.feed:
+    default: op
+
+  minework.essentials.fly:
+    default: op
+
+  minework.essentials.gamemode:
+    default: op
+
+  minework.essentials.invsee:
+    default: op
+
+  minework.essentials.enderchest:
+    default: op
+
+  minework.factions.*:
+    default: true
+    children:
+      minework.factions.use: true
+
+  minework.factions.use:
+    default: true
+
+  minework.regions.*:
+    default: op
+    children:
+      minework.regions.use: true
+
+  minework.regions.use:
+    default: op
+
+  minework.portals.*:
+    default: op
+    children:
+      minework.portals.use: true
+
+  minework.portals.use:
+    default: op
+
+  minework.holograms.*:
+    default: op
+    children:
+      minework.holograms.use: true
+
+  minework.holograms.use:
+    default: op
+
+  minework.pregen.*:
+    default: op
+    children:
+      minework.pregen.admin: true
+
+  minework.pregen.admin:
+    default: op
+
+  minework.worldedit.*:
+    default: op
+    children:
+      minework.worldedit.admin: true
+
+  minework.worldedit.admin:
+    default: op
+
+  minework.audit.*:
+    default: op
+    children:
+      minework.audit.admin: true
+
+  minework.audit.admin:
+    default: op
+
+  minework.combatlog.*:
+    default: true
+    children:
+      minework.combatlog.use: true
+
+  minework.combatlog.use:
+    default: true
+
+  minework.anticheat.*:
+    default: op
+    children:
+      minework.anticheat.admin: true
+
+  minework.anticheat.admin:
+    default: op
+
+  minework.auth.*:
+    default: true
+    children:
+      minework.auth.use: true
+
+  minework.auth.use:
+    default: true
