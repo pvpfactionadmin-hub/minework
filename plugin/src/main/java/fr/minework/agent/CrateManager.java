@@ -251,6 +251,7 @@ public class CrateManager implements Listener {
         }
     }
 
+    @SuppressWarnings("unchecked")
     private void saveCrates() {
         if (cratesCfg == null) return;
         cratesCfg.set("crates", null);
@@ -264,7 +265,7 @@ public class CrateManager implements Listener {
                 cratesCfg.set(base + ".key-custom-model-data", def.keyCustomModelData);
             }
 
-            var serializedRewards = new ArrayList>();
+            ArrayList> serializedRewards = new ArrayList();
             for (CrateReward r : def.rewards) {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("id", r.id());
@@ -287,7 +288,7 @@ public class CrateManager implements Listener {
             }
             cratesCfg.set(base + ".rewards", serializedRewards);
 
-            var serializedBlocks = new ArrayList>();
+            ArrayList> serializedBlocks = new ArrayList();
             for (Location loc : def.blocks) {
                 if (loc != null && loc.getWorld() != null) {
                     serializedBlocks.add(writeLoc(loc));
