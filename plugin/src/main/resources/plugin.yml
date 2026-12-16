@@ -1,5 +1,5 @@
 name: MineWorkAgent
-version: 1.0.0
+version: 1.3.0
 main: fr.minework.agent.MineWorkAgent
 api-version: '1.20'
 commands:
@@ -17,3 +17,65 @@ commands:
     description: Activer ou désactiver le vanish
   topluck:
     description: Ouvrir l'interface Topluck d'un joueur
+  register:
+    description: Enregistrer un mot de passe
+  login:
+    description: Se connecter au compte
+  spawn:
+    description: Téléporter au spawn
+  setspawn:
+    description: Définir le spawn
+  sethome:
+    description: Définir sa maison
+  home:
+    description: Téléporter à sa maison
+  setwarp:
+    description: Créer un warp
+  warp:
+    description: Téléporter à un warp
+  tpa:
+    description: Demander une téléportation
+  tpaccept:
+    description: Accepter une demande de TP
+  msg:
+    description: Envoyer un message privé
+  fly:
+    description: Activer ou désactiver le vol
+  gamemode:
+    description: Changer le mode de jeu
+  heal:
+    description: Soigner un joueur
+  feed:
+    description: Nourrir un joueur
+  enderchest:
+    description: Ouvrir l'EnderChest
+  invsee:
+    description: Voir l'inventaire d'un joueur
+  money:
+    description: Voir son solde
+  pay:
+    description: Payer un joueur
+  baltop:
+    description: Classement richesse
+  shop:
+    description: Ouvrir la boutique
+  ah:
+    description: Ouvrir l'hôtel des ventes
+  crate:
+    description: Ouvrir une caisse
+  f:
+    description: Commandes de faction
+  rg:
+    description: Commandes de régions
+  portal:
+    description: Commandes de portails
+  holo:
+    description: Commandes d'hologrammes
+  pregen:
+    description: Pré-générer des chunks
+  mwset:
+    description: Remplir une zone autour du joueur
+  mwundo:
+    description: Annuler le dernier remplissage
+  lookup:
+    description: Consulter les logs d'audit
