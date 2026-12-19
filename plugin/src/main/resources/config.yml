@@ -13,6 +13,6 @@ database:
 panel:
   enabled: true
   base-url: "https://minework.onrender.com"
-  endpoint-url: "https://minework.onrender.com/api/plugin/events"
+  endpoint-url: "https://minework.onrender.com/api/ingest"
   api-key: "CHANGE_ME"
   timeout-seconds: 15
