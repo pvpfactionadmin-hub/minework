@@ -10,7 +10,7 @@ app.use(express.json({ limit: '4mb' }));
 
 app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', '*');
-  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Api-Key');
   res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
@@ -21,6 +21,7 @@ const PASSWORDS = {
   SteveQuest: process.env.PASS_STEVEQUEST || ''
 };
 
+const PLUGIN_API_KEY = process.env.PLUGIN_API_KEY || '';
 const WORKSPACE_ROOT = process.env.SERVER_FILES_ROOT ? path.resolve(process.env.SERVER_FILES_ROOT) : null;
 
 const sessions = new Map();
@@ -46,6 +47,15 @@ function requireAuth(req, res, next) {
     return res.status(401).json({ error: 'Non authentifié' });
   }
   req.user = session.user;
+  next();
+}
+
+function requirePluginKey(req, res, next) {
+  if (!PLUGIN_API_KEY) return next();
+  const provided = String(req.headers['x-api-key'] || '');
+  if (!safeEqual(provided, PLUGIN_API_KEY)) {
+    return res.status(401).json({ error: 'Clé plugin invalide' });
+  }
   next();
 }
 
@@ -103,7 +113,7 @@ wss.on('connection', (ws) => {
   }
 });
 
-app.post('/api/ingest', (req, res) => {
+app.post('/api/ingest', requirePluginKey, (req, res) => {
   const body = req.body || {};
   if (Array.isArray(body.moderationEvents)) {
     for (const ev of body.moderationEvents) {
@@ -166,12 +176,12 @@ app.post('/api/actions', requireAuth, (req, res) => {
   res.json({ ok: true, queued: cmd });
 });
 
-app.get('/api/actions', (req, res) => {
+app.get('/api/actions', requirePluginKey, (req, res) => {
   const batch = pendingActions.splice(0, pendingActions.length);
   res.json({ actions: batch });
 });
 
-app.post('/api/console/log', (req, res) => {
+app.post('/api/console/log', requirePluginKey, (req, res) => {
   const lines = Array.isArray(req.body?.lines) ? req.body.lines : [];
   for (const line of lines) {
     consoleLogs.push({
