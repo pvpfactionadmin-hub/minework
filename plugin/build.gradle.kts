@@ -25,7 +25,7 @@ dependencies {
 tasks {
     shadowJar {
         archiveClassifier.set("")
-        relocate("com.zaxxer.hikari", "com.tonpseudo.pvpfaction.libs.hikari")
+        relocate("com.zaxxer.hikari", "com.stevequest.pvpfaction.libs.hikari")
     }
 
     build {
