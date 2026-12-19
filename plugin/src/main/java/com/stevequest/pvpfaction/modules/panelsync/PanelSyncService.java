@@ -23,27 +23,39 @@ public final class PanelSyncService {
     }
 
     public void sendEvent(String jsonPayload) {
+        postJson(configManager.panelEndpoint(), jsonPayload, "PanelSync");
+    }
+
+    public void sendConsoleLines(String jsonLinesArray) {
+        String url = configManager.panelBaseUrl().replaceAll("/+$", "") + "/api/console/log";
+        postJson("{\"lines\":" + jsonLinesArray + "}", url, "ConsoleSync");
+    }
+
+    private void postJson(String endpointUrl, String jsonPayload, String tag) {
         if (!configManager.panelEnabled()) return;
 
         URI target;
         try {
-            target = URI.create(configManager.panelEndpoint());
+            target = URI.create(endpointUrl);
         } catch (IllegalArgumentException ex) {
-            plugin.getLogger().warning("[PanelSync] URL invalide: " + ex.getMessage());
+            plugin.getLogger().warning("[" + tag + "] URL invalide: " + ex.getMessage());
             return;
         }
 
-        HttpRequest request = HttpRequest.newBuilder()
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
             .uri(target)
             .timeout(Duration.ofSeconds(configManager.panelTimeoutSeconds()))
             .header("Content-Type", "application/json")
-            .header("X-Api-Key", configManager.panelApiKey())
-            .POST(HttpRequest.BodyPublishers.ofString(jsonPayload))
-            .build();
+            .POST(HttpRequest.BodyPublishers.ofString(jsonPayload));
 
-        httpClient.sendAsync(request, HttpResponse.BodyHandlers.discarding())
+        String apiKey = configManager.panelApiKey();
+        if (apiKey != null && !apiKey.isBlank() && !"CHANGE_ME".equals(apiKey)) {
+            builder.header("X-Api-Key", apiKey);
+        }
+
+        httpClient.sendAsync(builder.build(), HttpResponse.BodyHandlers.discarding())
             .exceptionally(ex -> {
-                plugin.getLogger().warning("[PanelSync] Echec envoi vers " + target + ": " + ex.getMessage());
+                plugin.getLogger().warning("[" + tag + "] Echec envoi vers " + target + ": " + ex.getMessage());
                 return null;
             });
     }
