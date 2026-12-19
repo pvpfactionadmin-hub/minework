@@ -1,0 +1,12 @@
+name: PvpFactionSuite
+version: '${version}'
+main: com.stevequest.pvpfaction.PvpFactionPlugin
+api-version: '26.1.2'
+description: Factions completes, PvP, Moderation et synchronisation MineWork Relay
+authors:
+  - TonPseudo
+
+commands:
+  frole:
+    description: Gestion des roles personnalises de faction
+    usage: /frole <create|delete> <nom> [priorite]
