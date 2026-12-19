@@ -47,7 +47,10 @@ public final class PvpFactionPlugin extends JavaPlugin {
         }
 
         if (getConfig().getBoolean("modules.panel-sync", true)) {
-            panelSyncService.sendEvent("{\"type\":\"server_enable\",\"relay\":\"minework\",\"author\":\"stevequest\"}");
+            String payload = """
+                {"moderationEvents":[{"by":"Serveur","type":"INFO","target":"-","reason":"PvpFactionSuite active (SteveQuest)"}]}
+                """;
+            panelSyncService.sendEvent(payload.trim());
         }
 
         getLogger().info("PvpFactionSuite active !");
@@ -56,7 +59,10 @@ public final class PvpFactionPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (panelSyncService != null && getConfig().getBoolean("modules.panel-sync", true)) {
-            panelSyncService.sendEvent("{\"type\":\"server_disable\",\"relay\":\"minework\",\"author\":\"stevequest\"}");
+            String payload = """
+                {"moderationEvents":[{"by":"Serveur","type":"INFO","target":"-","reason":"PvpFactionSuite stoppe (SteveQuest)"}]}
+                """;
+            panelSyncService.sendEvent(payload.trim());
         }
         if (databaseManager != null) {
             databaseManager.close();
