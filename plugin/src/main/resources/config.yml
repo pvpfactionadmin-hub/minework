@@ -1,0 +1,18 @@
+modules:
+  moderation: true
+  factions: true
+  pvp: true
+  panel-sync: true
+
+database:
+  jdbc-url: "jdbc:sqlite:plugins/PvpFactionSuite/data.db"
+  username: ""
+  password: ""
+  pool-size: 8
+
+panel:
+  enabled: true
+  base-url: "https://minework.onrender.com"
+  endpoint-url: "https://minework.onrender.com/api/plugin/events"
+  api-key: "CHANGE_ME"
+  timeout-seconds: 15
