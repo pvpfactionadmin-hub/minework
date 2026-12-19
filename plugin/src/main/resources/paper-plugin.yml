@@ -4,7 +4,7 @@ main: com.stevequest.pvpfaction.PvpFactionPlugin
 api-version: '26.1.2'
 description: Factions completes, PvP, Moderation et synchronisation MineWork Relay
 authors:
-  - TonPseudo
+  - SteveQuest
 
 commands:
   frole:
